@@ -1,4 +1,5 @@
 import Link from "next/link";
+import "./home.css";
 import { pageMetadata, siteIndexable, siteOrigin } from "../seo";
 
 export const metadata = pageMetadata(
@@ -19,7 +20,7 @@ export default function RoxinHomePage() {
     };
 
   return (
-    <main id="main">
+    <main id="main" className="r-home">
       {organization && (
         <script
           type="application/ld+json"
@@ -28,63 +29,46 @@ export default function RoxinHomePage() {
           }}
         />
       )}
-      <section className="r-shell r-hero" aria-labelledby="roxin-title">
-        <div className="r-hero-copy">
-          <p className="r-label">روکسین لبز</p>
-          <h1 id="roxin-title">
-            برای خانواده‌ها و خانه‌های بازی نرم‌افزار می‌سازیم
-          </h1>
-          <p>
-            در روکسین لبز، بارانک به خانواده‌ها کمک می‌کند خانهٔ بازی و برنامهٔ
-            مناسب کودک را پیدا کنند. ترانک به مدیران کمک می‌کند پذیرش، فروش و
-            گزارش‌های مرکز را در یک محیط مدیریت کنند.
-          </p>
-          <div className="r-actions">
-            <Link className="r-button r-primary" href="/baranak">
-              بارانک برای خانواده‌ها
-            </Link>
-            <Link className="r-button r-secondary" href="/taranak">
-              ترانک برای مدیران خانهٔ بازی
-            </Link>
-          </div>
-        </div>
-        <div
-          className="r-network"
-          role="img"
-          aria-label="بارانک و ترانک، محصولات روکسین لبز"
-        >
-          <div className="r-network-core">
-            <img src="/media/roxin-mark.png" alt="" width="100" height="100" />
-            <strong lang="en" dir="ltr">
-              Roxin Labs
-            </strong>
-          </div>
-          <div className="r-network-nodes">
-            <div className="r-network-node r-node-family">
-              <img
-                src="/media/baranak-mark.png"
-                alt=""
-                width="42"
-                height="42"
-              />
-              <span>
-                <strong>بارانک</strong>
-                <small>برای خانواده‌ها</small>
-              </span>
+      <section className="r-shell home-chooser" aria-labelledby="roxin-title">
+        <header className="home-intro">
+          <h1 id="roxin-title">دو محصول، یک ارتباط نزدیک‌تر</h1>
+          <p>برای خانواده‌هایی که دنبال برنامهٔ کودک‌اند و مدیرانی که خانهٔ بازی را اداره می‌کنند.</p>
+        </header>
+        <div className="home-products">
+          <article className="home-product home-baranak" aria-labelledby="home-baranak-title">
+            <p className="home-audience">برای خانواده‌ها</p>
+            <div className="home-product-name">
+              <img src="/media/baranak-mark.png" alt="" width="48" height="48" />
+              <h2 id="home-baranak-title">بارانک</h2>
             </div>
-            <div className="r-network-node r-node-venue">
-              <img
-                src="/media/taranak-mark.png"
-                alt=""
-                width="50"
-                height="42"
-              />
-              <span>
-                <strong>ترانک</strong>
-                <small>برای مدیران مراکز</small>
-              </span>
+            <p className="home-description">خانهٔ بازی و برنامهٔ مناسب فرزندتان را پیدا کنید.</p>
+            <div className="home-preview" aria-label="امکانات بارانک">
+              <strong>برنامهٔ بعدی خانواده</strong>
+              <div className="home-categories">
+                <span><span aria-hidden="true">◒</span>خانهٔ بازی</span>
+                <span><span aria-hidden="true">✳</span>کلاس و کارگاه</span>
+                <span><span aria-hidden="true">▦</span>رویدادها</span>
+              </div>
             </div>
-          </div>
+            <Link className="r-button home-button" href="/baranak">آشنایی با بارانک <span aria-hidden="true">←</span></Link>
+          </article>
+          <article className="home-product home-taranak" aria-labelledby="home-taranak-title">
+            <p className="home-audience">برای مدیران خانهٔ بازی</p>
+            <div className="home-product-name">
+              <img src="/media/taranak-mark.png" alt="" width="56" height="48" />
+              <h2 id="home-taranak-title">ترانک</h2>
+            </div>
+            <p className="home-description">پذیرش، فروش و گزارش‌های مرکز را یک‌جا مدیریت کنید.</p>
+            <div className="home-preview" aria-label="امکانات ترانک">
+              <strong>کارهای روزانهٔ مرکز</strong>
+              <ul className="home-operations">
+                <li><span>پذیرش و زمان بازی</span><span aria-hidden="true">↤</span></li>
+                <li><span>فروش و صورت‌حساب</span><span aria-hidden="true">≡</span></li>
+                <li><span>گزارش‌های مدیریت</span><span aria-hidden="true">▥</span></li>
+              </ul>
+            </div>
+            <Link className="r-button home-button" href="/taranak">آشنایی با ترانک <span aria-hidden="true">←</span></Link>
+          </article>
         </div>
       </section>
     </main>

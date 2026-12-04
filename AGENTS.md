@@ -30,3 +30,9 @@ Write and record all project artifacts in English. This includes documentation, 
 4. Close with a concrete recommendation, the rationale, and the decisions that need the user's input. Record think tank proposals as final decisions only after the user approves them.
 
 Present opinions as analysis from each role's perspective. Clearly attribute any direct feedback received from an actual member.
+
+## Search discoverability
+
+- Keep the homepage a concise product chooser. Detailed, server-rendered product content belongs at `/baranak` and `/taranak`, linked with real anchors from the homepage.
+- Preserve unique product metadata, self-referencing canonical URLs, sitemap entries, and search crawler access. Production indexing targets `https://www.roxinlabs.ir`; previews must remain noindex.
+- Verify SEO changes with `pnpm test:seo`. Do not claim indexing, ranking, or AI citations without external evidence.
