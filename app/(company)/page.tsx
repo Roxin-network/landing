@@ -41,16 +41,18 @@ export default function RoxinHomePage() {
               <img src="/media/baranak-mark.png" alt="" width="48" height="48" />
               <h2 id="home-baranak-title">بارانک</h2>
             </div>
-            <p className="home-description">خانهٔ بازی و برنامهٔ مناسب فرزندتان را پیدا کنید.</p>
+            <p className="home-description">
+              سرگرمی و رشد، متناسب با بچه‌تون.
+            </p>
             <div className="home-preview" aria-label="امکانات بارانک">
-              <strong>برنامهٔ بعدی خانواده</strong>
+              <strong>برای خوش‌گذرونی بچه‌ها</strong>
               <div className="home-categories">
                 <span><span aria-hidden="true">◒</span>خانهٔ بازی</span>
                 <span><span aria-hidden="true">✳</span>کلاس و کارگاه</span>
                 <span><span aria-hidden="true">▦</span>رویدادها</span>
               </div>
             </div>
-            <Link className="r-button home-button" href="/baranak">آشنایی با بارانک <span aria-hidden="true">←</span></Link>
+            <Link className="r-button home-button" href="/baranak">ببینید بارانک چطور کمک می‌کنه <span aria-hidden="true">←</span></Link>
           </article>
           <article className="home-product home-taranak" aria-labelledby="home-taranak-title">
             <p className="home-audience">برای مدیران خانهٔ بازی</p>
@@ -58,7 +60,7 @@ export default function RoxinHomePage() {
               <img src="/media/taranak-mark.png" alt="" width="56" height="48" />
               <h2 id="home-taranak-title">ترانک</h2>
             </div>
-            <p className="home-description">پذیرش، فروش و گزارش‌های مرکز را یک‌جا مدیریت کنید.</p>
+            <p className="home-description">درگیر کارهای روزمره نشید؛ به رشد کسب‌وکارتون برسید.</p>
             <div className="home-preview" aria-label="امکانات ترانک">
               <strong>کارهای روزانهٔ مرکز</strong>
               <ul className="home-operations">
@@ -67,7 +69,7 @@ export default function RoxinHomePage() {
                 <li><span>گزارش‌های مدیریت</span><span aria-hidden="true">▥</span></li>
               </ul>
             </div>
-            <Link className="r-button home-button" href="/taranak">آشنایی با ترانک <span aria-hidden="true">←</span></Link>
+            <Link className="r-button home-button" href="/taranak">ببینید ترانک چطور کمک می‌کنه <span aria-hidden="true">←</span></Link>
           </article>
         </div>
       </section>

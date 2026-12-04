@@ -32,7 +32,7 @@ test('production discovery and preview indexing safeguards', () => {
         }
       }
       assert.deepEqual(robots.rules, { userAgent: '*', allow: '/' });
-      assert.equal(pageMetadata('/privacy', '', '').robots.index, false);
+      assert.equal(pageMetadata('/updates', '', '').robots.index, false);
       if (enabled) assert.equal(robots.sitemap, 'https://www.roxinlabs.ir/sitemap.xml');
       else { assert.deepEqual(sitemap, []); assert.equal(robots.sitemap, undefined); }
     `;

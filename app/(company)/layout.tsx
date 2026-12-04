@@ -49,14 +49,14 @@ export default function CompanyLayout({ children }: { children: ReactNode }) {
                 Roxin Labs
               </span>
             </Link>
-            <p>سازندهٔ بارانک و ترانک</p>
+            <p>تمامی حقوق محفوظ می‌باشد.</p>
           </div>
           <nav aria-label="پیوندهای پایین صفحه">
-            <Link href="/baranak">بارانک</Link>
-            <Link href="/taranak">ترانک</Link>
+            <div className="r-footer-products">
+              <Link href="/baranak">برای والدین</Link>
+              <Link href="/taranak">برای کسب و کار</Link>
+            </div>
             <Link href="/contact">تماس با ما</Link>
-            <Link href="/social">شبکه‌ها و کانال‌ها</Link>
-            <Link href="/privacy">حریم خصوصی</Link>
           </nav>
         </div>
       </footer>

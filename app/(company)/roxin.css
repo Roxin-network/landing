@@ -479,6 +479,12 @@
   font-size: 0.88rem;
   color: var(--r-muted);
 }
+.r-footer-products {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}
 .r-footer p {
   font-size: 0.84rem;
 }
