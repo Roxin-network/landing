@@ -87,17 +87,6 @@ export default function RoxinHomePage() {
           </div>
         </div>
       </section>
-
-      <section className="r-section r-final" aria-labelledby="roxin-contact">
-        <div className="r-shell">
-          <h2 id="roxin-contact">تماس با ما</h2>
-          <p>مازندران، رویان، روبه‌روی سیاهرود، طبقه فوقانی کافه اکسپلور</p>
-          <p><span dir="ltr">+989119077338</span> · <a className="r-text-link" href="mailto:hi@baranak.app" dir="ltr">hi@baranak.app</a></p>
-          <div className="r-actions">
-            <a className="r-button r-secondary" href="https://www.google.com/maps/dir/?api=1&destination=36.569094%2C51.938897">مشاهده روی نقشه</a>
-          </div>
-        </div>
-      </section>
     </main>
   );
 }
