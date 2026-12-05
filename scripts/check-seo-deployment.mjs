@@ -1,7 +1,10 @@
 import { pathToFileURL } from 'node:url';
 
 const canonicalOrigin = 'https://www.roxinlabs.ir';
-const paths = ['/', '/baranak', '/taranak'];
+const paths = [
+  '/', '/baranak', '/taranak',
+  '/baranak/playhouses', '/baranak/workshops', '/baranak/games', '/baranak/growth',
+];
 const blocksIndexing = value => /\b(noindex|none)\b/i.test(value ?? '');
 
 // shortcut: inspect the server HTML this site generates; use a browser audit for client-injected metadata.
