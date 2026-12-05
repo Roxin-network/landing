@@ -60,6 +60,14 @@ metadata routes are generated during the build.
 
 After deploying:
 
+- Run `pnpm check:seo:deployment`. It fetches the live homepage, `/baranak`,
+  `/taranak`, and `/sitemap.xml`; exits nonzero on request failures, non-200
+  responses, indexing-blocking meta/HTTP directives, incorrect or missing
+  canonicals, or missing sitemap entries. It checks server HTML, not browser
+  rendering or Google's index. Run it after each production deployment.
+- To check a locally served production build, use
+  `pnpm check:seo:deployment http://localhost:3000`. Requests go to that host,
+  but expected canonicals and sitemap URLs remain on `https://www.roxinlabs.ir`.
 - Check `/`, `/baranak`, and `/taranak` return HTTP 200 without authentication.
 - Inspect their rendered HTML for `index, follow`, unique title/description,
   and a self-referencing canonical on `https://www.roxinlabs.ir`.
@@ -81,7 +89,9 @@ product behavior. Do not duplicate every detail onto the homepage, invent
 reviews/prices, or add special AI files merely to promise citations.
 
 `pnpm test:seo` checks production and preview metadata, canonical URLs, sitemap
-entries, and crawler rules. It does not verify deployed headers, firewall rules,
+entries, crawler rules, and deployment-check regression fixtures without external
+network access. The separate deployment command verifies live HTTP responses.
+Neither command verifies Googlebot-specific firewall rules,
 search indexing, ranking, or citations. Search eligibility is not a guarantee of
 appearance.
 

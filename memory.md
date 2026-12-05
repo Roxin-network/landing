@@ -1,5 +1,7 @@
 # Project decisions
 
+- Deployment SEO checks are separate from offline SEO tests: passing helper tests cannot prove the deployed build is indexable. The live check inspects server HTML, HTTP indexing directives, canonical URLs, and sitemap membership for the three main public pages; fixture tests prove failures are detected without relying on production availability. Local checks still expect the confirmed production canonical domain.
+
 - Baranak's approved umbrella message is "بارانک؛ خدمات و سرگرمی برای کودکان، همراه خانواده‌ها". The hub introduces the available services; focused playhouse, workshop, game, and growth-record pages answer separate needs without forcing all keywords into one heading.
 - Nationwide support means families can use Baranak across Iran; it does not imply published centers or events exist in every city. Childcare is still planned, so no available-service claim or indexable childcare placeholder is published. No fixed under-8 or under-12 age limit has been approved.
 - Baranak routes share a server-rendered layout and service-page shell. One service catalog owns their names, descriptions, links, and sitemap membership; each page owns its distinct practical content. Existing preview indexing safeguards apply to every service route.

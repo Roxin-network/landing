@@ -8,7 +8,8 @@
     "start": "next start",
     "typecheck": "tsc --noEmit",
     "build:production": "pnpm build",
-    "test:seo": "node --test tests/seo.test.cjs"
+    "test:seo": "node --test tests/seo.test.cjs tests/seo-deployment.test.cjs",
+    "check:seo:deployment": "node scripts/check-seo-deployment.mjs"
   },
   "dependencies": {
     "next": "16.4.6",
