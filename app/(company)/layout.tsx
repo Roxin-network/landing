@@ -3,9 +3,7 @@ import type { ReactNode } from "react";
 import "./roxin.css";
 
 const navigation = [
-  ["/products", "محصولات"],
   ["/about", "دربارهٔ ما"],
-  ["/updates", "تازه‌ها"],
   ["/contact", "تماس با ما"],
 ] as const;
 
@@ -34,9 +32,6 @@ export default function CompanyLayout({ children }: { children: ReactNode }) {
               </Link>
             ))}
           </nav>
-          <Link className="r-button r-primary r-nav-action" href="/products">
-            دیدن محصولات
-          </Link>
         </div>
       </header>
       {children}

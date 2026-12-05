@@ -7,25 +7,6 @@
   color: var(--home-ink);
   background: #fafaf8;
 }
-.roxin-site:has(.r-home) .r-header {
-  width: min(680px, calc(100% - 32px));
-  margin: 24px auto 0;
-  border: 1px solid var(--r-line);
-  border-radius: 9999px;
-  background: var(--r-white);
-}
-.roxin-site:has(.r-home) .r-nav {
-  width: auto;
-  min-height: 64px;
-  padding: 8px 24px;
-  display: flex;
-  justify-content: space-between;
-  gap: 16px;
-}
-.roxin-site:has(.r-home) .r-nav-links { gap: 24px; }
-.roxin-site:has(.r-home) .r-nav-action,
-.roxin-site:has(.r-home) .r-nav-links a[href="/products"],
-.roxin-site:has(.r-home) .r-nav-links a[href="/updates"] { display: none; }
 .home-chooser { padding-block: 48px 64px; }
 .home-intro { max-width: 680px; margin: 0 auto 40px; text-align: center; }
 .home-intro h1 { font-size: 48px; line-height: 1.5; font-weight: 700; text-wrap: balance; }
@@ -61,7 +42,4 @@
   .home-product-name h2 { font-size: 30px; }
   .home-preview { display: none; }
   .home-description { margin-bottom: 16px; }
-  .roxin-site:has(.r-home) .r-nav { padding: 8px 16px; gap: 8px; }
-  .roxin-site:has(.r-home) .r-brand { font-size: 16px; }
-  .roxin-site:has(.r-home) .r-nav-links { gap: 12px; font-size: 12px; }
 }

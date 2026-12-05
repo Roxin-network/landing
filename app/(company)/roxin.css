@@ -1,5 +1,6 @@
 .roxin-site {
   --r-ink: #0b1b5b;
+  --r-header-ink: #202024;
   --r-accent: #6a2dff;
   --r-tint: #e6e8ff;
   --r-paper: #fafaff;
@@ -34,15 +35,21 @@
   margin-inline: auto;
 }
 .r-header {
-  border-block-end: 1px solid var(--r-line);
+  color: var(--r-header-ink);
+  width: min(680px, calc(100% - 32px));
+  margin: 24px auto 0;
+  border: 1px solid var(--r-line);
+  border-radius: 9999px;
   background: var(--r-white);
 }
-.r-nav {
-  display: grid;
-  grid-template-columns: auto 1fr auto;
+.r-header .r-nav {
+  width: auto;
+  min-height: 64px;
+  padding: 8px 24px;
+  display: flex;
   align-items: center;
-  gap: 22px;
-  min-height: 76px;
+  justify-content: space-between;
+  gap: 16px;
 }
 .r-brand {
   display: inline-flex;
@@ -61,7 +68,7 @@
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: 8px clamp(16px, 2.8vw, 37px);
+  gap: 24px;
   color: var(--r-muted);
   font-size: 0.92rem;
 }
@@ -493,24 +500,17 @@
   .r-shell {
     width: min(100% - 34px, 570px);
   }
-  .r-nav {
-    grid-template-columns: 1fr auto;
-    gap: 0 12px;
-    padding-block: 8px;
-    min-height: 0;
+  .r-header .r-nav {
+    padding: 8px 16px;
+    gap: 8px;
   }
-  .r-nav-action {
-    grid-row: 1;
-    grid-column: 2;
-    min-height: 42px;
-    padding-inline: 12px;
+  .r-header .r-brand {
+    font-size: 16px;
   }
   .r-nav-links {
-    grid-row: 2;
-    grid-column: 1 / -1;
     justify-content: flex-start;
-    gap: 0 18px;
-    font-size: 0.88rem;
+    gap: 12px;
+    font-size: 12px;
   }
   .r-nav-links a {
     padding-block: 7px;
