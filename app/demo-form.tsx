@@ -1,34 +1,85 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useRef, useState, type FormEvent } from "react";
 
 export default function DemoForm() {
-  const [submitted, setSubmitted] = useState(false);
+  const sending = useRef(false);
+  const [pending, setPending] = useState(false);
+  const [status, setStatus] = useState("");
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    event.currentTarget.reset();
-    setSubmitted(true);
+    if (sending.current) return;
+
+    const form = event.currentTarget;
+    const data = new FormData(form);
+    const payload = {
+      name: data.get("name"),
+      place: data.get("place"),
+      phone: data.get("phone"),
+      topic: data.get("topic"),
+    };
+    sending.current = true;
+    setPending(true);
+    setStatus("در حال ارسال درخواست…");
+
+    try {
+      const response = await fetch("/api/demo", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+        signal: AbortSignal.timeout(15000),
+      });
+      if (!response.ok) throw new Error("Request not confirmed");
+      form.reset();
+      setStatus("درخواست دمو ارسال شد.");
+    } catch {
+      setStatus(
+        "ارسال درخواست تأیید نشد. اطلاعات شما حفظ شده است؛ لطفاً دوباره تلاش کنید.",
+      );
+    } finally {
+      sending.current = false;
+      setPending(false);
+    }
   }
 
   return (
     <form
       className="demo-form"
+      method="post"
+      action="/api/demo"
       onSubmit={handleSubmit}
-      onChange={() => setSubmitted(false)}
+      onChange={() => {
+        if (!sending.current) setStatus("");
+      }}
+      aria-busy={pending}
     >
       <div className="form-grid">
         <label className="form-field">
           <span>نام و نام خانوادگی</span>
-          <input autoComplete="name" required maxLength={100} />
+          <input
+            name="name"
+            autoComplete="name"
+            required
+            maxLength={100}
+            disabled={pending}
+          />
         </label>
         <label className="form-field">
           <span>نام خانهٔ بازی</span>
-          <input autoComplete="organization" required maxLength={100} />
+          <input
+            name="place"
+            autoComplete="organization"
+            required
+            maxLength={100}
+            disabled={pending}
+          />
         </label>
         <label className="form-field">
           <span>شمارهٔ تماس</span>
           <input
+            name="phone"
+            disabled={pending}
             autoComplete="tel"
             type="tel"
             inputMode="tel"
@@ -39,7 +90,7 @@ export default function DemoForm() {
         </label>
         <label className="form-field">
           <span>موضوع دمو (اختیاری)</span>
-          <select defaultValue="">
+          <select name="topic" defaultValue="" disabled={pending}>
             <option value="">انتخاب کنید</option>
             <option value="reception">پذیرش و فروشگاه</option>
             <option value="reports">داشبورد و گزارش‌ها</option>
@@ -48,20 +99,15 @@ export default function DemoForm() {
           </select>
         </label>
       </div>
-      <p className="demo-note" id="demo-preview-note">
-        فرم در حالت پیش‌نمایش است. برای امتحان از اطلاعات نمونه استفاده کنید.
-      </p>
       <button
         className="button button-primary"
         type="submit"
-        aria-describedby="demo-preview-note"
+        disabled={pending}
       >
         درخواست دمو
       </button>
       <p className="form-status" role="status">
-        {submitted
-          ? "فرم نمونه با موفقیت بررسی شد. اطلاعاتی ارسال یا ذخیره نشد."
-          : ""}
+        {status}
       </p>
     </form>
   );

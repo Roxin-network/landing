@@ -9,6 +9,7 @@
     "typecheck": "tsc --noEmit",
     "build:production": "pnpm build",
     "test:seo": "node --test tests/seo.test.cjs tests/seo-deployment.test.cjs",
+    "test:demo": "node --test tests/demo.test.cjs",
     "check:seo:deployment": "node scripts/check-seo-deployment.mjs"
   },
   "dependencies": {

@@ -28,7 +28,7 @@ test('deployment checks reject HTTP, indexing, canonical, and sitemap regression
   await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
   t.after(() => new Promise(resolve => { server.closeAllConnections(); server.close(resolve); }));
   const origin = `http://127.0.0.1:${server.address().port}`;
-  for (const path of ['/baranak', ...servicePaths]) {
+  for (const path of ['/baranak', '/taranak', ...servicePaths]) {
     for (const [name, settings, expected] of [
       ['healthy deployment', {}, null],
       ['noindex meta', { meta: '<META CONTENT="noindex, nofollow" NAME="robots">' }, /meta tag blocks indexing/],

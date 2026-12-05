@@ -1,20 +1,20 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const { execFileSync } = require('node:child_process');
-const { mkdtempSync, rmSync } = require('node:fs');
+const { mkdtempSync, rmSync, statSync } = require('node:fs');
 const { tmpdir } = require('node:os');
 const { join } = require('node:path');
 
 const serviceRoutes = ['playhouses', 'workshops', 'games', 'growth'];
 
-test('production discovery and preview indexing safeguards', () => {
+test('Taranak server content, production discovery and preview indexing safeguards', () => {
   const output = mkdtempSync(join(tmpdir(), 'roxin-seo-'));
   try {
     execFileSync(process.execPath, [
       require.resolve('typescript/bin/tsc'),
-      'app/seo.ts', 'app/sitemap.ts', 'app/robots.ts',
+      'app/seo.ts', 'app/sitemap.ts', 'app/robots.ts', 'app/taranak/page.tsx',
       '--outDir', output, '--module', 'commonjs', '--target', 'es2020',
-      '--esModuleInterop', '--skipLibCheck',
+      '--jsx', 'react-jsx', '--esModuleInterop', '--skipLibCheck',
     ]);
     const check = `
       const assert = require('node:assert/strict');
@@ -25,6 +25,41 @@ test('production discovery and preview indexing safeguards', () => {
       const sitemap = require('./sitemap.js').default();
       const robots = require('./robots.js').default();
       const enabled = process.env.EXPECT_INDEX === 'true';
+      const { createElement } = require('react');
+      const { renderToStaticMarkup } = require('react-dom/server');
+      const taranak = require('./taranak/page.js');
+      const html = renderToStaticMarkup(createElement(taranak.default));
+      assert.equal((html.match(/<h1\\b/g) || []).length, 1);
+      assert.equal((html.match(/<main\\b/g) || []).length, 1);
+      const heading = html.match(/<h1\\b[^>]*>(.*?)<\\/h1>/s)[1].replace(/<[^>]*>/g, '');
+      assert.equal(heading, 'ترانک؛ نرم‌افزار مدیریت خانهٔ بازی');
+      for (const text of [
+        'پذیرش خانهٔ بازی، از یک میز', 'پیگیری زمان بازی',
+        'هزینهٔ ترانک چقدر است؟', 'برای شروع استفاده چه مراحلی لازم است؟',
+        'ترانک روی چه دستگاهی کار می‌کند و آیا اینترنت لازم دارد؟',
+        'شرایط آموزش و پشتیبانی چیست؟', 'آیا می‌توانم اطلاعات نرم‌افزار قبلی را منتقل کنم؟',
+        'معرفی مکان در بارانک برای همیشه رایگان است.',
+        'کارکرد کامل آفلاین تأیید نشده است.',
+        'امکان انتقال اطلاعات از نرم‌افزار قبلی تأیید نشده است.',
+      ]) assert.ok(html.includes(text), 'missing server content: ' + text);
+      assert.equal((html.match(/<details\\b/g) || []).length, 9);
+      assert.equal((html.match(/<summary\\b/g) || []).length, 9);
+      assert.ok(html.includes('href="/baranak"'));
+      assert.ok(html.includes('href="#demo"'));
+      const form = html.match(/<form\\b[^>]*>/)[0];
+      assert.ok(form.includes('method="post"'));
+      assert.ok(form.includes('action="/api/demo"'));
+      for (const field of ['name', 'place', 'phone', 'topic']) {
+        assert.ok(html.includes('name="' + field + '"'));
+      }
+      assert.ok(indexablePaths.includes('/taranak'));
+      assert.ok(taranak.metadata.title.includes('نرم‌افزار مدیریت خانهٔ بازی'));
+      assert.ok(taranak.metadata.description.includes('ترانک'));
+      assert.equal(taranak.metadata.robots.index, enabled);
+      assert.equal(taranak.metadata.robots.follow, enabled);
+      if (siteOrigin) {
+        assert.equal(taranak.metadata.alternates.canonical, siteOrigin + '/taranak');
+      } else assert.equal(taranak.metadata.alternates, undefined);
       for (const path of indexablePaths) {
         const meta = pageMetadata(path, 'Product title', 'Product description');
         assert.equal(meta.robots.index, enabled);
@@ -56,7 +91,7 @@ test('production discovery and preview indexing safeguards', () => {
       ['http://www.roxinlabs.ir', 'true', undefined, 'false'],
       ['https://www.roxinlabs.ir/baranak', 'true', undefined, 'false'],
     ]) {
-      const env = { ...process.env, EXPECT_INDEX: expected };
+      const env = { ...process.env, EXPECT_INDEX: expected, NODE_PATH: join(process.cwd(), 'node_modules') };
       for (const [key, value] of Object.entries({
         ROXIN_SITE_URL: origin,
         ROXIN_ENABLE_INDEXING: indexing,
@@ -73,6 +108,10 @@ test('production discovery and preview indexing safeguards', () => {
   } finally {
     rmSync(output, { recursive: true, force: true });
   }
+});
+
+test('Taranak logo stays below 100 KB', () => {
+  assert.ok(statSync('public/media/taranak-mark.png').size <= 100000);
 });
 
 test('Baranak service pages render useful linked content and matching breadcrumbs on the server', () => {
