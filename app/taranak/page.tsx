@@ -189,9 +189,9 @@ export default function Home() {
       <main id="main">
         <section className="hero shell" aria-labelledby="hero-title">
           <div className="hero-copy">
-            <p className="eyebrow">نرم‌افزار مدیریت خانهٔ بازی</p>
+            <p className="eyebrow">پذیرش خانهٔ بازی، از یک میز</p>
             <h1 className="hero-title" id="hero-title">
-              پذیرش خانهٔ بازی، <span>از یک میز</span>
+              ترانک؛ نرم‌افزار مدیریت <span>خانهٔ بازی</span>
             </h1>
             <p>
               کودک را پذیرش کنید، زمان بازی را ببینید و خرید فروشگاه را به همان
