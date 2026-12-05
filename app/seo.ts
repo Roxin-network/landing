@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 
 function getSiteOrigin() {
   try {
-    const url = new URL(process.env.ROXIN_SITE_URL ?? "");
+    const url = new URL(process.env.ROXIN_SITE_URL || "https://www.roxinlabs.ir");
     if (
       url.protocol === "https:" &&
       !url.username &&
@@ -20,7 +20,10 @@ function getSiteOrigin() {
 
 export const siteOrigin = getSiteOrigin();
 export const siteIndexable =
-  Boolean(siteOrigin) && process.env.ROXIN_ENABLE_INDEXING === "true";
+  Boolean(siteOrigin) &&
+  process.env.ROXIN_ENABLE_INDEXING !== "false" &&
+  process.env.VERCEL_ENV !== "preview" &&
+  process.env.VERCEL_ENV !== "development";
 
 export const indexablePaths = [
   "/",

@@ -7,7 +7,7 @@
     "build": "next build",
     "start": "next start",
     "typecheck": "tsc --noEmit",
-    "build:production": "ROXIN_SITE_URL=https://www.roxinlabs.ir ROXIN_ENABLE_INDEXING=true next build",
+    "build:production": "pnpm build",
     "test:seo": "node --test tests/seo.test.cjs"
   },
   "dependencies": {

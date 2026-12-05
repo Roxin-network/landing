@@ -7,21 +7,36 @@ canonical URLs let search engines discover either product directly.
 
 ## Production deployment
 
-Run `pnpm build:production`, then `pnpm start`. The build command sets:
+Run `pnpm build`, then `pnpm start` on any supported hosting platform. No SEO
+environment variables are required: the default canonical origin is
+`https://www.roxinlabs.ir`, public pages allow indexing, and the sitemap and
+robots sitemap reference are generated. `pnpm build:production` is a compatibility
+alias for the same build.
+
+On Vercel, keep the Next.js preset and use `pnpm build` (or its detected build
+command). Leave the output directory at its framework default.
+
+Optional build-time overrides:
 
 ```text
-ROXIN_SITE_URL=https://www.roxinlabs.ir
-ROXIN_ENABLE_INDEXING=true
+ROXIN_SITE_URL=https://another-confirmed-production-domain.example
+ROXIN_ENABLE_INDEXING=false
 ```
 
-These values must be present at build time because the metadata routes and pages
-are generated during the build. If the deployment platform runs `pnpm build`
-instead, configure both variables there before rebuilding. Set the same values
-in the production runtime if pages are later changed to render dynamically.
+Only override the origin when intentionally changing the canonical production
+domain. Invalid origin overrides disable indexing. An existing explicit
+`ROXIN_ENABLE_INDEXING=false` continues to disable indexing; remove it from
+production settings if present.
 
-For preview deployments use `pnpm build` with `ROXIN_ENABLE_INDEXING=false`.
-Do not use `build:production` for a preview. The default configuration remains
-noindex unless a valid HTTPS origin and explicit indexing opt-in are present.
+Vercel's `VERCEL_ENV=preview` or `development` automatically disables indexing,
+even if the legacy indexing flag is true. Other preview/staging platforms must
+set `ROXIN_ENABLE_INDEXING=false` before building: a generic build cannot infer
+whether its eventual host is production or staging. Canonicals still identify
+the production domain, and disabled builds omit sitemap entries and its robots
+reference. Keep crawling allowed so search engines can read the noindex tag.
+
+Changes to these settings require a fresh build/deployment because pages and
+metadata routes are generated during the build.
 
 After deploying:
 

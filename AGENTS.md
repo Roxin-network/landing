@@ -35,4 +35,5 @@ Present opinions as analysis from each role's perspective. Clearly attribute any
 
 - Keep the homepage a concise product chooser. Detailed, server-rendered product content belongs at `/baranak` and `/taranak`, linked with real anchors from the homepage.
 - Preserve unique product metadata, self-referencing canonical URLs, sitemap entries, and search crawler access. Production indexing targets `https://www.roxinlabs.ir`; previews must remain noindex.
+- Ordinary builds must be indexable on the canonical Roxin domain without environment setup. Automatically disable indexing for Vercel previews/development; other staging deployments must explicitly set `ROXIN_ENABLE_INDEXING=false` at build time.
 - Verify SEO changes with `pnpm test:seo`. Do not claim indexing, ranking, or AI citations without external evidence.
