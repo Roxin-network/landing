@@ -398,7 +398,9 @@
   gap: 24px;
 }
 .b-footer {
-  padding-block: 22px;
+  padding-block: 32px;
+  border-block-start: 1px solid var(--b-line);
+  background: var(--b-white);
   color: var(--b-ink);
 }
 .b-footer .shell {
@@ -406,10 +408,100 @@
   justify-content: space-between;
   align-items: center;
   flex-wrap: wrap;
-  gap: 14px;
+  gap: 16px 32px;
+}
+.b-footer .shell > span {
+  font-size: 14px;
+  text-wrap: pretty;
+}
+.b-footer-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 48px;
+  color: var(--b-navy);
+  font-size: 16px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.b-footer-brand img {
+  width: 32px;
+  height: 32px;
+  object-fit: contain;
+  flex: none;
+}
+
+.b-text-link {
+  color: var(--b-link);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.b-text-link:hover {
+  color: var(--b-navy);
+}
+.b-hero-copy .b-coverage {
+  font-size: 0.9rem;
+}
+.b-service {
+  padding-block: clamp(28px, 5vw, 64px);
+}
+.b-breadcrumbs {
+  margin-block-end: 28px;
+  font-size: 0.85rem;
+  color: var(--b-ink);
+}
+.b-breadcrumbs a {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.b-service-intro,
+.b-service-content,
+.b-service-related {
+  max-inline-size: 72ch;
+  margin-inline: auto;
+}
+.b-service-intro h1 {
+  font-size: clamp(2rem, 5vw, 3.6rem);
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+.b-service-intro > p:last-of-type {
+  margin-block-start: 16px;
+}
+.b-service-content section,
+.b-service-related {
+  margin-block-start: 40px;
+  padding-block-start: 28px;
+  border-block-start: 1px solid var(--b-line);
+}
+.b-service-content h2,
+.b-service-related h2 {
+  font-size: clamp(1.4rem, 3vw, 2rem);
+}
+.b-service-content h3 {
+  margin-block-start: 20px;
+}
+.b-service-content p,
+.b-service-content ul,
+.b-service-content ol {
+  margin-block-start: 12px;
+}
+.b-service-content li,
+.b-service-related li {
+  margin-block: 8px;
+}
+.b-service-content ul,
+.b-service-content ol,
+.b-service-related ul {
+  padding-inline-start: 24px;
 }
 
 @media (max-width: 760px) {
+  .b-footer .shell {
+    flex-direction: column;
+    text-align: center;
+    gap: 12px;
+  }
   .b-nav {
     min-height: 66px;
     gap: 10px;

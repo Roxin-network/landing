@@ -5,6 +5,26 @@ The public site is https://www.roxinlabs.ir/. The homepage routes visitors to
 Server-rendered copy, descriptive links, unique titles/descriptions, and separate
 canonical URLs let search engines discover either product directly.
 
+## Baranak service pages
+
+`/baranak` uses the approved umbrella message and links to four focused pages:
+
+- `/baranak/playhouses`: finding playhouses and checking conditions before a visit.
+- `/baranak/workshops`: published classes, workshops, events, and conditional online ticketing.
+- `/baranak/games`: digital activities and the same-browser daily-use limit.
+- `/baranak/growth`: dated growth measurements and checkup records, not diagnosis.
+
+These are static App Router Server Components. The shared Baranak layout preserves
+the product theme and navigation. Each service has a unique title, description,
+self-referencing canonical, visible breadcrumbs and matching BreadcrumbList data,
+related service links, and a sitemap entry. `app/baranak/services.ts` owns service
+names, summaries, and routes; `app/seo.ts` includes them in the indexing policy.
+
+Nationwide support does not promise published inventory in every city. Do not
+generate city pages without useful local information. Childcare is still planned:
+do not publish an available-service page until its scope and availability are
+confirmed. No fixed age cutoff has been approved.
+
 ## Production deployment
 
 Run `pnpm build`, then `pnpm start` on any supported hosting platform. No SEO

@@ -1,5 +1,9 @@
 # Project decisions
 
+- Baranak's approved umbrella message is "بارانک؛ خدمات و سرگرمی برای کودکان، همراه خانواده‌ها". The hub introduces the available services; focused playhouse, workshop, game, and growth-record pages answer separate needs without forcing all keywords into one heading.
+- Nationwide support means families can use Baranak across Iran; it does not imply published centers or events exist in every city. Childcare is still planned, so no available-service claim or indexable childcare placeholder is published. No fixed under-8 or under-12 age limit has been approved.
+- Baranak routes share a server-rendered layout and service-page shell. One service catalog owns their names, descriptions, links, and sitemap membership; each page owns its distinct practical content. Existing preview indexing safeguards apply to every service route.
+
 - The company homepage keeps product introductions and contact information concise, with product details on their own pages.
 - Contact details come from the Baranak contact page source. Its displayed phone number and telephone link currently differ, so the homepage displays the number without a call link until the discrepancy is resolved.
 

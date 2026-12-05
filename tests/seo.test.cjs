@@ -5,6 +5,8 @@ const { mkdtempSync, rmSync } = require('node:fs');
 const { tmpdir } = require('node:os');
 const { join } = require('node:path');
 
+const serviceRoutes = ['playhouses', 'workshops', 'games', 'growth'];
+
 test('production discovery and preview indexing safeguards', () => {
   const output = mkdtempSync(join(tmpdir(), 'roxin-seo-'));
   try {
@@ -17,6 +19,9 @@ test('production discovery and preview indexing safeguards', () => {
     const check = `
       const assert = require('node:assert/strict');
       const { pageMetadata, siteOrigin, indexablePaths } = require('./seo.js');
+      for (const service of ${JSON.stringify(serviceRoutes)}) {
+        assert.ok(indexablePaths.includes('/baranak/' + service));
+      }
       const sitemap = require('./sitemap.js').default();
       const robots = require('./robots.js').default();
       const enabled = process.env.EXPECT_INDEX === 'true';
@@ -65,6 +70,72 @@ test('production discovery and preview indexing safeguards', () => {
         env,
       });
     }
+  } finally {
+    rmSync(output, { recursive: true, force: true });
+  }
+});
+
+test('Baranak service pages render useful linked content and matching breadcrumbs on the server', () => {
+  const output = mkdtempSync(join(tmpdir(), 'roxin-baranak-'));
+  try {
+    execFileSync(process.execPath, [
+      require.resolve('typescript/bin/tsc'),
+      'app/baranak/page.tsx',
+      ...serviceRoutes.map(route => `app/baranak/${route}/page.tsx`),
+      '--outDir', output, '--module', 'commonjs', '--target', 'es2020',
+      '--jsx', 'react-jsx', '--esModuleInterop', '--skipLibCheck',
+    ]);
+    const check = `
+      const assert = require('node:assert/strict');
+      const { createElement } = require('react');
+      const { renderToStaticMarkup } = require('react-dom/server');
+      const hub = require('./baranak/page.js');
+      const { baranakServices } = require('./baranak/services.js');
+      const services = Object.values(baranakServices);
+      const render = Page => renderToStaticMarkup(createElement(Page));
+      const hubHtml = render(hub.default);
+      const titles = new Set([hub.metadata.title]);
+      const descriptions = new Set([hub.metadata.description]);
+      for (const route of ${JSON.stringify(serviceRoutes)}) {
+        const page = require('./baranak/' + route + '/page.js');
+        const service = baranakServices[route];
+        const html = render(page.default);
+        assert.equal((html.match(/<h1\\b/g) || []).length, 1);
+        assert.equal((html.match(/<main\\b/g) || []).length, 1);
+        assert.ok(html.includes('id="baranak-main"'));
+        assert.ok(html.includes('<h1>' + service.name + '</h1>'));
+        assert.ok(html.includes('<h2'));
+        assert.ok(html.includes('href="/baranak"'));
+        assert.ok(hubHtml.includes('href="' + service.href + '"'));
+        for (const related of services.filter(item => item.href !== service.href)) {
+          assert.ok(html.includes('href="' + related.href + '"'));
+        }
+        assert.equal(page.metadata.alternates.canonical, 'https://www.roxinlabs.ir' + service.href);
+        assert.equal(page.metadata.robots.index, true);
+        assert.ok(!titles.has(page.metadata.title), 'duplicate title');
+        assert.ok(!descriptions.has(page.metadata.description), 'duplicate description');
+        titles.add(page.metadata.title);
+        descriptions.add(page.metadata.description);
+        const schema = JSON.parse(html.match(/<script type="application\\/ld\\+json">(.*?)<\\/script>/s)[1]);
+        assert.equal(schema['@type'], 'BreadcrumbList');
+        assert.deepEqual(schema.itemListElement.map(item => item.position), [1, 2, 3]);
+        assert.equal(schema.itemListElement[2].name, service.name);
+        assert.equal(schema.itemListElement[2].item, page.metadata.alternates.canonical);
+      }
+      assert.equal((hubHtml.match(/<h1\\b/g) || []).length, 1);
+      assert.ok(hubHtml.includes('بارانک؛ خدمات و سرگرمی برای کودکان،'));
+      assert.ok(!hubHtml.includes('پرستار کودک'));
+    `;
+    execFileSync(process.execPath, ['-e', check], {
+      cwd: output,
+      env: {
+        ...process.env,
+        NODE_PATH: join(process.cwd(), 'node_modules'),
+        ROXIN_SITE_URL: 'https://www.roxinlabs.ir',
+        ROXIN_ENABLE_INDEXING: 'true',
+        VERCEL_ENV: 'production',
+      },
+    });
   } finally {
     rmSync(output, { recursive: true, force: true });
   }
