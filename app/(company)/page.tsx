@@ -52,7 +52,7 @@ export default function RoxinHomePage() {
                 <span><span aria-hidden="true">▦</span>رویدادها</span>
               </div>
             </div>
-            <Link className="r-button home-button" href="/baranak">ببینید بارانک چطور کمک می‌کنه <span aria-hidden="true">←</span></Link>
+            <Link className="r-button home-button" href="/baranak">برای کودکتون برنامه پیدا کنید <span aria-hidden="true">←</span></Link>
           </article>
           <article className="home-product home-taranak" aria-labelledby="home-taranak-title">
             <p className="home-audience">برای مدیران خانهٔ بازی</p>
@@ -69,7 +69,7 @@ export default function RoxinHomePage() {
                 <li><span>گزارش‌های مدیریت</span><span aria-hidden="true">▥</span></li>
               </ul>
             </div>
-            <Link className="r-button home-button" href="/taranak">ببینید ترانک چطور کمک می‌کنه <span aria-hidden="true">←</span></Link>
+            <Link className="r-button home-button" href="/taranak">مدیریت راحت‌تر رو ببینید <span aria-hidden="true">←</span></Link>
           </article>
         </div>
       </section>
