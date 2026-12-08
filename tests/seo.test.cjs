@@ -32,18 +32,32 @@ test('Taranak server content, production discovery and preview indexing safeguar
       assert.equal((html.match(/<h1\\b/g) || []).length, 1);
       assert.equal((html.match(/<main\\b/g) || []).length, 1);
       const heading = html.match(/<h1\\b[^>]*>(.*?)<\\/h1>/s)[1].replace(/<[^>]*>/g, '');
-      assert.equal(heading, 'ترانک؛ نرم‌افزار مدیریت خانهٔ بازی');
+      assert.ok(heading.includes('مدیریت خانهٔ بازی'));
       for (const text of [
-        'پذیرش خانهٔ بازی، از یک میز', 'پیگیری زمان بازی',
-        'هزینهٔ ترانک چقدر است؟', 'برای شروع استفاده چه مراحلی لازم است؟',
+        'ترانک؛ نرم‌افزار مدیریت خانهٔ بازی', 'پیگیری زمان بازی',
+        'هزینهٔ ترانک چقدر است؟',
         'ترانک روی چه دستگاهی کار می‌کند و آیا اینترنت لازم دارد؟',
         'شرایط آموزش و پشتیبانی چیست؟', 'آیا می‌توانم اطلاعات نرم‌افزار قبلی را منتقل کنم؟',
-        'معرفی مکان در بارانک برای همیشه رایگان است.',
-        'کارکرد کامل آفلاین تأیید نشده است.',
-        'امکان انتقال اطلاعات از نرم‌افزار قبلی تأیید نشده است.',
       ]) assert.ok(html.includes(text), 'missing server content: ' + text);
-      assert.equal((html.match(/<details\\b/g) || []).length, 6);
-      assert.equal((html.match(/<summary\\b/g) || []).length, 6);
+      const faq = html.match(/<section\\b[^>]*id="faq"[^>]*>(.*?)<\\/section>/s)[1];
+      assert.equal((faq.match(/<details\\b/g) || []).length, 4);
+      assert.equal((faq.match(/<summary\\b/g) || []).length, 4);
+      for (const [, answer] of faq.matchAll(/<details\\b[^>]*>.*?<\\/summary>(.*?)<\\/details>/gs)) {
+        assert.ok(answer.replace(/<[^>]*>/g, '').trim().length > 40, 'FAQ answer must be in server HTML');
+      }
+      for (const text of ['اتصال اینترنت', 'پیش از خرید', 'انتقال خودکار اطلاعات جزو امکانات اعلام‌شده نیست.']) {
+        assert.ok(faq.includes(text), 'missing buyer qualification: ' + text);
+      }
+      for (const text of ['عملیات و فروش', 'مشتریان و بسته‌ها', 'انبار و حسابداری', 'شیفت و پرسنل']) {
+        assert.ok(html.includes(text), 'report detail must be in server HTML: ' + text);
+      }
+      const pricing = html.match(/<section\\b[^>]*id="pricing"[^>]*>(.*?)<\\/section>/s)[1];
+      for (const text of ['رایگان، برای همیشه', 'اشتراک', 'کاتالوگ']) {
+        assert.ok(pricing.includes(text), 'missing commercial boundary: ' + text);
+      }
+      assert.ok(!/<details\\b|\\bhidden(?:[\\s=>])/.test(pricing), 'pricing must be visible without interaction');
+      assert.ok(!/<main\\b[^>]*\\bhidden(?:[\\s=>])/.test(html));
+      assert.ok(html.indexOf('id="pricing"') < html.indexOf('id="faq"'));
       const ids = [...html.matchAll(/\\bid="([^"]+)"/g)].map(match => match[1]);
       assert.equal(new Set(ids).size, ids.length, 'duplicate page IDs');
       for (const [, target] of html.matchAll(/href="#([^"]+)"/g)) {
@@ -179,7 +193,20 @@ test('Baranak service pages render useful linked content and matching breadcrumb
         assert.equal(schema.itemListElement[2].item, page.metadata.alternates.canonical);
       }
       assert.equal((hubHtml.match(/<h1\\b/g) || []).length, 1);
-      assert.ok(hubHtml.includes('بارانک؛ خدمات و سرگرمی برای کودکان،'));
+      assert.equal((hubHtml.match(/<main\\b/g) || []).length, 1);
+      const heading = hubHtml.match(/<h1\\b[^>]*>(.*?)<\\/h1>/s)[1].replace(/<[^>]*>/g, '');
+      assert.ok(heading.includes('بازی کودک'));
+      assert.ok(hubHtml.includes('href="/taranak"'));
+      assert.ok(hubHtml.includes('/media/baranak-discovery.webp'));
+      assert.equal((hubHtml.match(/<details\\b/g) || []).length, 5);
+      for (const [, answer] of hubHtml.matchAll(/<details\\b[^>]*>.*?<\\/summary>(.*?)<\\/details>/gs)) {
+        assert.ok(answer.replace(/<[^>]*>/g, '').trim().length > 40, 'parent FAQ answer must be in server HTML');
+      }
+      for (const text of ['اطلاعات منتشرشده', 'شرایط حضور همراه', 'همان مرورگر', 'متصل به ترانک']) {
+        assert.ok(hubHtml.includes(text), 'missing parent qualification: ' + text);
+      }
+      assert.ok(!/<main\\b[^>]*\\bhidden(?:[\\s=>])/.test(hubHtml));
+      assert.ok(hubHtml.indexOf('id="play"') < hubHtml.indexOf('id="visits"'));
       assert.ok(!hubHtml.includes('پرستار کودک'));
     `;
     execFileSync(process.execPath, ['-e', check], {

@@ -5,8 +5,8 @@ import { baranakAppUrl, baranakServices } from "./services";
 export const metadata = {
   ...pageMetadata(
     "/baranak",
-    "بارانک | خدمات و سرگرمی برای کودکان، همراه خانواده‌ها",
-    "بارانک همراه خانواده‌ها در همهٔ شهرهای ایران؛ پیدا کردن خانه بازی، کلاس و کارگاه کودک، بازی و یادگیری و ثبت رشد کودک. خدمات مراکز به اطلاعات منتشرشده بستگی دارد.",
+    "بارانک | خانه بازی، کارگاه کودک و بازی دیجیتال",
+    "با بارانک خانه بازی و کارگاه کودک پیدا کنید، بازی دیجیتال را با زمان مشخص تجربه کنید و سابقهٔ رشد کودک را نگه دارید. نتایج هر شهر به اطلاعات منتشرشدهٔ مراکز بستگی دارد.",
   ),
   icons: { icon: "/media/baranak-mark.png" },
 };
@@ -42,52 +42,31 @@ function Icon({ name }: { name: keyof typeof icons }) {
   );
 }
 
-const discoverySteps = [
-  {
-    icon: "pin",
-    name: "خانهٔ بازی پیدا کنید",
-    description:
-      "با نام مرکز یا فیلتر شهر و نوع مکان، گزینه‌های مناسب خانواده‌تان را پیدا کنید.",
-  },
-  {
-    icon: "calendar",
-    name: "ببینید چه خبر است",
-    description:
-      "در صفحهٔ هر مرکز، کلاس‌ها، کارگاه‌ها و رویدادهای عمومی منتشرشده را ببینید.",
-  },
-  {
-    icon: "ticket",
-    name: "برای برنامهٔ دلخواه بلیت بگیرید",
-    description:
-      "اگر برنامه امکان فروش آنلاین داشته باشد، می‌توانید همان‌جا بلیت بخرید.",
-  },
-] as const;
-
 export default function BaranakPage() {
   return (
-    <main id="baranak-main">
+    <main id="baranak-main" className="b-landing">
       <section className="shell b-hero" aria-labelledby="baranak-title">
         <div className="b-hero-copy">
           <p className="b-eyebrow">بارانک برای خانواده‌ها</p>
           <h1 id="baranak-title">
-            بارانک؛ خدمات و سرگرمی برای کودکان،
+            امروز برای بازی کودک
             <br />
-            <span>همراه خانواده‌ها</span>
+            <span>چه برنامه‌ای دارید؟</span>
           </h1>
           <p>
-            برنامهٔ بعدی فرزندتان را پیدا کنید؛ از خانهٔ بازی و کارگاه کودک
-            تا بازی و یادگیری در خانه.
+            با بارانک، خانهٔ بازی و کارگاه کودک پیدا کنید یا برای بازی در خانه،
+            سراغ نقاشی، معما و فعالیت‌های دیجیتال بروید.
           </p>
           <div className="b-actions">
             <a className="b-button b-primary" href={appUrl}>
-              ورود به بارانک
+              شروع با بارانک
             </a>
             <a className="b-button b-secondary" href="#discover">
-              خدمات بارانک
+              ببینید از کجا شروع کنید
             </a>
           </div>
         </div>
-        <figure className="b-hero-visual">
+        <figure className="b-hero-visual landing-visual">
           <img
             className="b-hero-photo"
             src="/media/baranak-play-center.webp"
@@ -116,30 +95,97 @@ export default function BaranakPage() {
       >
         <div className="shell">
           <div className="b-section-intro">
-            <p className="b-eyebrow">برنامهٔ بعدی خانواده</p>
-            <h2 id="discover-title">
-              خانهٔ بازی و برنامه‌های کودک را پیدا کنید
-            </h2>
+            <p className="b-eyebrow">۱ · یک برنامه بیرون از خانه</p>
+            <h2 id="discover-title">دنبال خانهٔ بازی یا کارگاه کودک هستید؟</h2>
             <p>
-              بارانک از همهٔ شهرهای ایران پشتیبانی می‌کند؛ نمایش خانه‌های
-              بازی و برنامه‌های هر شهر به اطلاعات منتشرشدهٔ مراکز بستگی دارد.
-            </p>
-            <p>
-              <Link className="b-text-link" href={baranakServices.playhouses.href}>راهنمای پیدا کردن خانه بازی کودک</Link>
-              {" · "}
-              <Link className="b-text-link" href={baranakServices.workshops.href}>کلاس، کارگاه و رویداد کودک</Link>
+              از شهر یا نام مرکز شروع کنید. نتیجه‌ها، خانه‌های بازی و برنامه‌هایی
+              هستند که اطلاعاتشان در بارانک منتشر شده است.
             </p>
           </div>
-          <div className="b-steps">
-            {discoverySteps.map((step) => (
-              <article className="b-step" key={step.icon}>
-                <span className="b-step-icon">
-                  <Icon name={step.icon} />
-                </span>
-                <h3>{step.name}</h3>
-                <p>{step.description}</p>
-              </article>
-            ))}
+          <div className="b-split b-discovery-layout">
+            <ol className="b-steps">
+              <li className="b-step">
+                <span className="b-step-icon"><Icon name="pin" /></span>
+                <h3>خانهٔ بازی پیدا کنید</h3>
+                <p>
+                  با نام مرکز یا فیلتر شهر و نوع مکان جست‌وجو کنید. در{" "}
+                  <Link className="b-text-link" href={baranakServices.playhouses.href}>
+                    راهنمای پیدا کردن خانه بازی کودک
+                  </Link>{" "}
+                  ببینید پیش از مراجعه چه چیزهایی را بررسی کنید.
+                </p>
+              </li>
+              <li className="b-step">
+                <span className="b-step-icon"><Icon name="calendar" /></span>
+                <h3>ببینید چه خبر است</h3>
+                <p>
+                  در صفحهٔ هر مرکز، برنامه‌های عمومی منتشرشده را ببینید؛ از{" "}
+                  <Link className="b-text-link" href={baranakServices.workshops.href}>
+                    کلاس و کارگاه تا رویداد کودک
+                  </Link>.
+                </p>
+              </li>
+              <li className="b-step">
+                <span className="b-step-icon"><Icon name="ticket" /></span>
+                <h3>برای برنامهٔ دلخواه بلیت بگیرید</h3>
+                <p>
+                  اگر برنامه امکان فروش آنلاین داشته باشد، می‌توانید همان‌جا
+                  بلیت بخرید. پیش از پرداخت، شرایط همان برنامه را بخوانید.
+                </p>
+              </li>
+            </ol>
+            <figure className="b-discovery-preview landing-visual">
+              <img
+                src="/media/baranak-discovery.webp"
+                width="816"
+                height="1040"
+                loading="lazy"
+                alt="صفحهٔ جست‌وجوی مراکز و فیلتر شهر در بارانک"
+              />
+              <figcaption>نمای نمونهٔ جست‌وجو در بارانک</figcaption>
+            </figure>
+          </div>
+        </div>
+      </section>
+
+      <section
+        className="b-section b-play"
+        id="play"
+        aria-labelledby="play-title"
+      >
+        <div className="shell">
+          <div className="b-section-intro">
+            <p className="b-eyebrow">۲ · بازی در خانه</p>
+            <h2 id="play-title">
+              امروز در خانه چه بازی کنیم؟
+            </h2>
+          </div>
+          <div className="b-play-grid">
+            <article className="b-activity">
+              <span className="b-step-icon">
+                <Icon name="play" />
+              </span>
+              <h3>برای بازی ایده داشته باشید</h3>
+              <p>
+                در بخش بازی و یادگیری بارانک، همراه کودک از میان فعالیت‌های
+                دیجیتال مثل نقاشی، معما و تمرین عددها انتخاب کنید.
+              </p>
+              <p><Link className="b-text-link" href={baranakServices.games.href}>آشنایی با بازی و یادگیری در بارانک</Link></p>
+            </article>
+            <article className="b-time">
+              <span className="b-step-icon">
+                <Icon name="clock" />
+              </span>
+              <h3>برای هر کودک زمان مشخص کنید</h3>
+              <p>
+                از بخش والدین، سقف روزانهٔ استفاده از بارانک را برای هر کودک
+                در همین مرورگر تنظیم کنید.
+              </p>
+              <div className="b-time-marker landing-visual">
+                <strong>۳۰ دقیقه</strong>
+                <span className="b-sample">نمونهٔ سقف روزانه</span>
+              </div>
+            </article>
           </div>
         </div>
       </section>
@@ -151,16 +197,16 @@ export default function BaranakPage() {
       >
         <div className="shell b-split">
           <div className="b-copy">
-            <p className="b-eyebrow">مراجعه‌های فرزندتان</p>
+            <p className="b-eyebrow">۳ · هنگام مراجعه</p>
             <h2 id="visits-title">
-              از مراجعهٔ فرزندتان باخبر بمانید
+              مراجعهٔ فرزندتان را کجا ببینید؟
             </h2>
             <p>
               در خانه‌های بازی متصل به ترانک، بخش والدین بارانک وضعیت پذیرش،
               شعبه، زمان شروع و سابقهٔ مراجعهٔ فرزندتان را نشان می‌دهد.
             </p>
           </div>
-          <div className="b-panel">
+          <div className="b-panel landing-visual">
             <div className="b-panel-head">
               <strong>پذیرش‌های فرزندم</strong>
               <span className="b-sample">نمای نمونه</span>
@@ -184,63 +230,22 @@ export default function BaranakPage() {
       </section>
 
       <section
-        className="b-section b-play"
-        id="play"
-        aria-labelledby="play-title"
-      >
-        <div className="shell">
-          <div className="b-section-intro">
-            <p className="b-eyebrow">استفادهٔ هدفمند از گوشی</p>
-            <h2 id="play-title">
-              بازی و یادگیری، با زمانی که شما تعیین می‌کنید
-            </h2>
-          </div>
-          <div className="b-play-grid">
-            <article className="b-activity">
-              <span className="b-step-icon">
-                <Icon name="play" />
-              </span>
-              <h3>برای بازی ایده داشته باشید</h3>
-              <p>
-                از نقاشی و معما تا تمرین عددها، کودک می‌تواند فعالیتی را که
-                دوست دارد انتخاب کند.
-              </p>
-              <p><Link className="b-text-link" href={baranakServices.games.href}>آشنایی با بازی و یادگیری در بارانک</Link></p>
-            </article>
-            <article className="b-time">
-              <span className="b-step-icon">
-                <Icon name="clock" />
-              </span>
-              <h3>برای هر کودک زمان مشخص کنید</h3>
-              <p>
-                از بخش والدین، سقف روزانهٔ استفاده از بارانک را برای هر کودک
-                در همین مرورگر تنظیم کنید.
-              </p>
-              <div className="b-time-marker">
-                <strong>۳۰ دقیقه</strong>
-                <span className="b-sample">نمونهٔ سقف روزانه</span>
-              </div>
-            </article>
-          </div>
-        </div>
-      </section>
-
-      <section
         className="b-section b-growth"
         id="growth"
         aria-labelledby="growth-title"
       >
         <div className="shell b-split">
           <div className="b-copy">
-            <p className="b-eyebrow">پروندهٔ سلامت کودک</p>
-            <h2 id="growth-title">رشد فرزندتان را در طول زمان دنبال کنید</h2>
+            <p className="b-eyebrow">۴ · سابقه‌ای برای مراجعهٔ بعدی</p>
+            <h2 id="growth-title">اندازه‌گیری قبلی فرزندتان چه زمانی بود؟</h2>
             <p>
               اندازه‌گیری‌های رشد و معاینه‌ها را با تاریخ ثبت کنید و
-              سابقه‌شان را در بخش والدین ببینید.
+              سابقه‌شان را در بخش والدین ببینید. این بخش برای نگهداری سابقه است؛
+              تفسیر اندازه‌گیری‌ها و تشخیص پزشکی بر عهدهٔ پزشک است.
             </p>
             <p><Link className="b-text-link" href={baranakServices.growth.href}>راهنمای ثبت رشد و معاینه‌های کودک</Link></p>
           </div>
-          <div className="b-panel">
+          <div className="b-panel landing-visual">
             <div className="b-panel-head">
               <strong>سابقهٔ رشد</strong>
               <span className="b-sample">دادهٔ نمونه</span>
@@ -263,16 +268,67 @@ export default function BaranakPage() {
         </div>
       </section>
 
+      <section className="b-section b-faq" id="faq" aria-labelledby="baranak-faq-title">
+        <div className="shell b-split">
+          <div className="b-copy">
+            <p className="b-eyebrow">پیش از شروع</p>
+            <h2 id="baranak-faq-title">پرسش‌های خانواده‌ها</h2>
+            <p>چند نکته برای انتخاب برنامه و استفاده از بارانک.</p>
+          </div>
+          <div className="faq-list">
+            <details>
+              <summary>اگر در شهر من نتیجه‌ای نبود چه کنم؟</summary>
+              <p>
+                بارانک در سراسر ایران قابل استفاده است؛ نمایش مراکز هر شهر به
+                اطلاعات منتشرشده بستگی دارد. نام مرکز را هم جست‌وجو کنید؛ اگر نتیجه‌ای نبود،
+                شرایط مراجعه یا برنامه‌ها را مستقیم از مرکز موردنظرتان بپرسید.
+              </p>
+            </details>
+            <details>
+              <summary>از کجا بدانم یک مرکز برای فرزندم مناسب است؟</summary>
+              <p>
+                پیش از رفتن، گروه سنی، هزینه، ساعت فعالیت و شرایط حضور همراه را
+                با خود مرکز بررسی کنید. نشانی و شعبهٔ موردنظر را هم تطبیق دهید.
+              </p>
+            </details>
+            <details>
+              <summary>شرایط رزرو یا لغو برنامه را از چه کسی بپرسم؟</summary>
+              <p>
+                شرایط اعلام‌شدهٔ همان برنامه را بخوانید و دربارهٔ ظرفیت، تغییر
+                زمان یا انصراف از برگزارکننده بپرسید. شرایط یک برنامه را به
+                برنامه‌های دیگر تعمیم ندهید.
+              </p>
+            </details>
+            <details>
+              <summary>محدودیت زمان، استفاده از کل گوشی را کنترل می‌کند؟</summary>
+              <p>
+                این سقف فقط برای استفاده از بارانک در همان مرورگر است؛ برنامه‌های
+                دیگر و کل گوشی را محدود نمی‌کند و میان دستگاه‌های مختلف مشترک نیست.
+              </p>
+            </details>
+            <details>
+              <summary>مدیر خانهٔ بازی هستم؛ از کجا شروع کنم؟</summary>
+              <p>
+                برای آشنایی با مدیریت پذیرش، صورتحساب و معرفی مجموعه در بارانک،{" "}
+                <Link className="b-text-link" href="/taranak">ترانک</Link>{" "}
+                را ببینید.
+              </p>
+            </details>
+          </div>
+        </div>
+      </section>
+
       <section
         className="b-section b-close"
         aria-labelledby="baranak-close-title"
       >
         <div className="shell">
-          <h2 id="baranak-close-title">
-            برنامهٔ بعدی را در بارانک پیدا کنید
-          </h2>
+          <div className="b-copy">
+            <h2 id="baranak-close-title">از شهر یا نام یک مرکز شروع کنید</h2>
+            <p>بارانک را باز کنید و اطلاعات گزینه‌های منتشرشده را ببینید.</p>
+          </div>
           <a className="b-button b-primary" href={appUrl}>
-            ورود به بارانک
+            باز کردن بارانک
           </a>
         </div>
       </section>

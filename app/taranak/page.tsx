@@ -110,24 +110,16 @@ const reports = [
 
 const questions = [
   [
-    "هزینهٔ ترانک چقدر است؟",
-    "معرفی مکان در بارانک برای همیشه رایگان است. قابلیت‌های مدیریتی ترانک با اشتراک فعال می‌شوند؛ قیمت و مدت‌های قابل انتخاب را پس از ثبت اطلاعات مجموعه در کاتالوگ اشتراک بررسی کنید.",
-  ],
-  [
-    "برای شروع استفاده چه مراحلی لازم است؟",
-    "حساب خود را ایجاد کنید و مراحل ثبت مکان، انتخاب اشتراک مدیریتی و تنظیمات اولیه را دنبال کنید.",
-  ],
-  [
     "ترانک روی چه دستگاهی کار می‌کند و آیا اینترنت لازم دارد؟",
-    "ترانک تحت وب است و از طریق مرورگر استفاده می‌شود. برای استفاده، اتصال اینترنت را در نظر بگیرید؛ کارکرد کامل آفلاین تأیید نشده است.",
+    "ترانک تحت وب است و با مرورگر و اتصال اینترنت استفاده می‌شود. در دمو، روند کار را روی دستگاهی که برای پذیرش در نظر دارید بررسی کنید.",
   ],
   [
     "شرایط آموزش و پشتیبانی چیست؟",
-    "شرایط آموزش و پشتیبانی، از جمله روش ارتباط و زمان پاسخ‌گویی، باید پیش از خرید مشخص شود. این موارد را هنگام درخواست دمو مطرح کنید.",
+    "پیش از خرید، روش آموزش، راه ارتباط با پشتیبانی و زمان پاسخ‌گویی را مشخص کنید. در درخواست دمو، نیاز تیم خود را مطرح کنید تا شرایط را بررسی کنید.",
   ],
   [
     "آیا می‌توانم اطلاعات نرم‌افزار قبلی را منتقل کنم؟",
-    "امکان انتقال اطلاعات از نرم‌افزار قبلی تأیید نشده است. پیش از خرید، نوع داده‌های موردنیاز و قالب خروجی نرم‌افزار قبلی را مطرح کنید تا امکان انتقال بررسی شود.",
+    "برای بررسی امکان انتقال، نوع داده‌ها و قالب خروجی نرم‌افزار قبلی را پیش از خرید مطرح کنید. انتقال خودکار اطلاعات جزو امکانات اعلام‌شده نیست.",
   ],
   [
     "اگر فروشگاه نداشته باشم، ترانک برایم کاربرد دارد؟",
@@ -145,7 +137,7 @@ const chart = [
 
 export default function Home() {
   return (
-    <>
+    <div className="taranak-page">
       <a className="skip-link" href="#main">
         رفتن به محتوای اصلی
       </a>
@@ -163,9 +155,9 @@ export default function Home() {
           </a>
           <nav className="nav-links" aria-label="بخش‌های صفحه">
             <a href="#workflow">میز پذیرش</a>
-            <a href="#dashboard">داشبورد مدیر</a>
-            <a href="#reports">گزارش‌ها</a>
+            <a href="#dashboard">دید مدیر</a>
             <a href="#baranak">دیده‌شدن در بارانک</a>
+            <a href="#pricing">هزینه و شروع</a>
             <a href="#faq">پرسش‌ها</a>
           </nav>
           <a className="button button-primary" href="#demo">
@@ -177,13 +169,13 @@ export default function Home() {
       <main id="main">
         <section className="hero shell" aria-labelledby="hero-title">
           <div className="hero-copy">
-            <p className="eyebrow">پذیرش خانهٔ بازی، از یک میز</p>
+            <p className="eyebrow">ترانک؛ نرم‌افزار مدیریت خانهٔ بازی</p>
             <h1 className="hero-title" id="hero-title">
-              ترانک؛ نرم‌افزار مدیریت <span>خانهٔ بازی</span>
+              مدیریت خانهٔ بازی، <span>از اولین پذیرش تا آخرین تسویه</span>
             </h1>
             <p>
-              کودک را پذیرش کنید، زمان بازی را ببینید و خرید فروشگاه را به همان
-              صورت‌حساب اضافه کنید. مدیر هم وضعیت شعبه را در یک نگاه می‌بیند.
+              مراجعهٔ هر کودک، زمان بازی و صورت‌حساب خانواده را در یک مسیر
+              پیگیری کنید؛ با گزارش فروش و شیفت، از کار روزانهٔ شعبه باخبر بمانید.
             </p>
             <div className="actions">
               <a className="button button-primary" href="#demo">
@@ -195,7 +187,7 @@ export default function Home() {
             </div>
           </div>
 
-          <div className="hero-art">
+          <div className="hero-art landing-visual">
             <div className="product-window">
               <div className="product-toolbar">
                 <strong className="product-toolbar-brand">
@@ -233,8 +225,8 @@ export default function Home() {
         <section className="section workflow" id="workflow">
           <div className="shell">
             <div className="section-heading">
-              <p className="section-kicker">میز پذیرش</p>
-              <h2>از ورود کودک تا تحویل، در یک مسیر</h2>
+              <p className="section-kicker">۰۱ / کار روزانه</p>
+              <h2>پذیرش و تسویه چطور پیش می‌رود؟</h2>
               <p>
                 وضعیت هر کودک را جداگانه پیگیری کنید و خرید فروشگاه را به
                 صورت‌حساب خانواده اضافه کنید. برای کسی که فقط از فروشگاه خرید
@@ -258,8 +250,8 @@ export default function Home() {
         <section className="section section-dashboard" id="dashboard">
           <div className="shell split">
             <div className="split-copy">
-              <p className="section-kicker">داشبورد مدیر</p>
-              <h2>وضعیت شعبه را در یک نگاه ببینید</h2>
+              <p className="section-kicker">۰۲ / دید مدیر</p>
+              <h2>امروز در شعبه چه گذشته؟</h2>
               <p>
                 مراجعه و فروش را برای شعبه و ساعت انتخابی ببینید، با دورهٔ مشابه
                 مقایسه کنید و برای بررسی تغییر، گزارش مربوط را باز کنید.
@@ -268,7 +260,7 @@ export default function Home() {
                 دیدن گزارش‌ها
               </a>
             </div>
-            <div className="visual-card chart">
+            <div className="visual-card chart landing-visual">
               <div className="product-toolbar">
                 <strong className="product-toolbar-brand">
                   <Icon name="chart" /> عملکرد شعبه تا ساعت ۱۸
@@ -322,7 +314,7 @@ export default function Home() {
         <section className="section reports" id="reports">
           <div className="shell">
             <div className="section-heading">
-              <p className="section-kicker">گزارش‌ها</p>
+              <p className="section-kicker">از خلاصه تا سند</p>
               <h2>از عدد کلی تا جزئیات هر ثبت</h2>
               <p>
                 گزارش مرتبط را باز کنید تا بدانید چه چیزی تغییر کرده و در
@@ -330,7 +322,7 @@ export default function Home() {
               </p>
             </div>
             <figure
-              className="report-trail"
+              className="report-trail landing-visual"
               aria-labelledby="report-trail-caption"
             >
               <figcaption id="report-trail-caption">
@@ -373,16 +365,64 @@ export default function Home() {
                 </li>
               </ol>
             </figure>
-            <div className="report-grid">
-              {reports.map((report) => (
-                <article className="report-card" key={report.title}>
-                  <div className="step-icon">
-                    <Icon name={report.icon} />
-                  </div>
-                  <h3>{report.title}</h3>
-                  <p>{report.description}</p>
-                </article>
-              ))}
+            <div className="faq-list report-disclosure">
+              <details>
+                <summary>چه گزارش‌های دیگری در دسترس است؟</summary>
+                <div className="report-grid">
+                  {reports.map((report) => (
+                    <article className="report-card" key={report.title}>
+                      <div className="step-icon">
+                        <Icon name={report.icon} />
+                      </div>
+                      <h3>{report.title}</h3>
+                      <p>{report.description}</p>
+                    </article>
+                  ))}
+                </div>
+              </details>
+            </div>
+          </div>
+        </section>
+
+        <section className="section section-team" id="team">
+          <div className="shell split">
+            <div className="split-copy">
+              <p className="section-kicker">۰۳ / تیم و صندوق</p>
+              <h2>مسئولیت کار و صندوق در هر شیفت روشن است</h2>
+              <p>
+                دسترسی‌ها را با نقش هر نفر هماهنگ کنید، شیفت و کارها را مشخص
+                کنید و گزارش روزانهٔ کارکنان را با شاخص‌های شعبه مرور کنید.
+              </p>
+            </div>
+            <div className="visual-card landing-visual">
+              <div className="product-toolbar">
+                <strong className="product-toolbar-brand">
+                  <Icon name="calendar" /> بستن شیفت
+                </strong>
+                <span className="sample-tag">نمای نمونه</span>
+              </div>
+              <div className="listing">
+                <div className="listing-row">
+                  <span>مبلغ ثبت‌شده</span>
+                  <strong>۱٬۲۵۰٬۰۰۰ تومان</strong>
+                </div>
+                <div className="listing-row">
+                  <span>وجه تحویلی</span>
+                  <strong>۱٬۲۵۰٬۰۰۰ تومان</strong>
+                </div>
+                <div className="listing-row">
+                  <span>اختلاف صندوق</span>
+                  <span className="status">بدون اختلاف</span>
+                </div>
+              </div>
+              <div className="team-note">
+                <Icon name="check" />
+                <div>
+                  <strong>گزارش روزانهٔ پذیرش</strong>
+                  <p>شاخص شیفت: ثبت وسایل امانتی</p>
+                </div>
+                <span className="sample-tag">آمادهٔ بررسی</span>
+              </div>
             </div>
           </div>
         </section>
@@ -394,7 +434,7 @@ export default function Home() {
         >
           <div className="shell split">
             <div className="split-copy">
-              <p className="section-kicker">ترانک و بارانک</p>
+              <p className="section-kicker">۰۴ / آشنایی خانواده‌ها با شما</p>
               <h2 id="baranak-title">
                 وقتی خانواده‌ها دنبال خانهٔ بازی‌اند، مرکز شما را پیدا کنند
               </h2>
@@ -412,7 +452,7 @@ export default function Home() {
                 صفحهٔ معرفی بارانک
               </Link>
             </div>
-            <figure className="baranak-preview">
+            <figure className="baranak-preview landing-visual">
               <div className="visual-card program-card">
                 <div className="product-toolbar">
                   <strong className="product-toolbar-brand">
@@ -452,46 +492,43 @@ export default function Home() {
           </div>
         </section>
 
-        <section className="section section-team" id="team">
-          <div className="shell split">
-            <div className="split-copy">
-              <p className="section-kicker">مدیریت تیم</p>
-              <h2>مسئولیت کار و صندوق در هر شیفت روشن است</h2>
+        <section
+          className="section pricing"
+          id="pricing"
+          aria-labelledby="pricing-title"
+        >
+          <div className="shell">
+            <div className="section-heading">
+              <p className="section-kicker">۰۵ / هزینه و شروع</p>
+              <h2 id="pricing-title">هزینهٔ ترانک چقدر است؟</h2>
               <p>
-                دسترسی‌ها را با نقش هر نفر هماهنگ کنید، شیفت و کارها را مشخص
-                کنید و گزارش روزانهٔ کارکنان را با شاخص‌های شعبه مرور کنید.
+                معرفی مجموعه در بارانک رایگان است؛ برای مدیریت کار روزانه،
+                اشتراک ترانک را انتخاب می‌کنید.
               </p>
             </div>
-            <div className="visual-card">
-              <div className="product-toolbar">
-                <strong className="product-toolbar-brand">
-                  <Icon name="calendar" /> بستن شیفت
-                </strong>
-                <span className="sample-tag">نمای نمونه</span>
-              </div>
-              <div className="listing">
-                <div className="listing-row">
-                  <span>مبلغ ثبت‌شده</span>
-                  <strong>۱٬۲۵۰٬۰۰۰ تومان</strong>
-                </div>
-                <div className="listing-row">
-                  <span>وجه تحویلی</span>
-                  <strong>۱٬۲۵۰٬۰۰۰ تومان</strong>
-                </div>
-                <div className="listing-row">
-                  <span>اختلاف صندوق</span>
-                  <span className="status">بدون اختلاف</span>
-                </div>
-              </div>
-              <div className="team-note">
-                <Icon name="check" />
-                <div>
-                  <strong>گزارش روزانهٔ پذیرش</strong>
-                  <p>شاخص شیفت: ثبت وسایل امانتی</p>
-                </div>
-                <span className="sample-tag">آمادهٔ بررسی</span>
-              </div>
+            <div className="pricing-grid">
+              <article className="step">
+                <h3>معرفی در بارانک</h3>
+                <p className="pricing-value">رایگان، برای همیشه</p>
+                <p>
+                  صفحهٔ معرفی مکان پس از تأیید و انتشار، در بارانک در دسترس
+                  خانواده‌ها قرار می‌گیرد.
+                </p>
+              </article>
+              <article className="step">
+                <h3>مدیریت مجموعه</h3>
+                <p className="pricing-value">با اشتراک</p>
+                <p>
+                  قیمت و مدت‌های قابل انتخاب را پس از ثبت اطلاعات مجموعه در
+                  کاتالوگ اشتراک بررسی کنید.
+                </p>
+              </article>
             </div>
+            <p className="setup-note">
+              برای شروع، حساب بسازید، مکان را ثبت کنید، اشتراک مدیریتی را انتخاب
+              کنید و تنظیمات اولیه را انجام دهید. اگر ابتدا می‌خواهید روند کار را
+              ببینید، <a href="#demo">درخواست دمو بدهید</a>.
+            </p>
           </div>
         </section>
 
@@ -514,7 +551,8 @@ export default function Home() {
         <section className="section demo" id="demo">
           <div className="shell demo-layout">
             <div className="split-copy">
-              <h2>ترانک را برای خانهٔ بازی خودتان ببینید</h2>
+              <p className="section-kicker">قدم بعدی</p>
+              <h2>یک مراجعه را با هم مرور کنیم</h2>
               <p>
                 یک مراجعه را از پذیرش و ثبت زمان تا تسویه و گزارش مدیر مرور
                 می‌کنیم. در فرم بگویید کدام بخش برای مجموعهٔ شما اولویت دارد.
@@ -533,6 +571,6 @@ export default function Home() {
           </Link>
         </div>
       </footer>
-    </>
+    </div>
   );
 }
