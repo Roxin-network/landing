@@ -141,17 +141,7 @@
 }
 .b-hero-visual {
   position: relative;
-  isolation: isolate;
   padding-block-end: 22px;
-  padding-inline: 8px 14px;
-}
-.b-hero-visual::after {
-  position: absolute;
-  z-index: -1;
-  content: "";
-  inset: 12px 0 8px 26px;
-  border-radius: 56px 28px 56px 28px;
-  background: var(--b-blue);
 }
 .b-hero-photo {
   display: block;
@@ -159,7 +149,7 @@
   aspect-ratio: 1.28;
   object-fit: cover;
   object-position: center;
-  border-radius: 50px 28px 50px 28px;
+  border-radius: 28px;
   background: var(--b-sky);
 }
 .b-place-card {
@@ -331,21 +321,6 @@
 .b-time p {
   margin-block-start: 7px;
 }
-.b-activity-tags {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  padding: 0;
-  margin: 18px 0 0;
-  list-style: none;
-}
-.b-activity-tags span {
-  background: var(--b-white);
-  border-radius: 10px;
-  padding: 4px 10px;
-  font-size: 0.9rem;
-  font-weight: 700;
-}
 .b-time-marker {
   display: flex;
   flex-wrap: wrap;
@@ -388,7 +363,7 @@
   font-variant-numeric: tabular-nums;
 }
 .b-close {
-  background: #ffdfae;
+  background: var(--b-paper);
 }
 .b-close .shell {
   display: flex;
@@ -438,9 +413,6 @@
 }
 .b-text-link:hover {
   color: var(--b-navy);
-}
-.b-hero-copy .b-coverage {
-  font-size: 0.9rem;
 }
 .b-service {
   padding-block: clamp(28px, 5vw, 64px);
@@ -526,12 +498,6 @@
   }
   .b-hero-photo {
     aspect-ratio: 1.23;
-  }
-  .b-hero-visual {
-    padding-inline: 4px 10px;
-  }
-  .b-hero-visual::after {
-    inset: 8px 0 8px 14px;
   }
   .b-steps {
     grid-template-columns: 1fr;

@@ -75,20 +75,14 @@ export default function BaranakPage() {
             <span>همراه خانواده‌ها</span>
           </h1>
           <p>
-            خانه‌های بازی و برنامه‌های کودک را پیدا کنید، از وضعیت مراجعهٔ
-            فرزندتان باخبر بمانید و برای بازی و یادگیری در بارانک زمان مشخص
-            بگذارید.
-          </p>
-          <p className="b-coverage">
-            بارانک از همهٔ شهرهای ایران پشتیبانی می‌کند. خانه‌های بازی و
-            برنامه‌های قابل مشاهده در هر شهر به اطلاعاتی بستگی دارد که مراکز
-            منتشر کرده‌اند.
+            برنامهٔ بعدی فرزندتان را پیدا کنید؛ از خانهٔ بازی و کارگاه کودک
+            تا بازی و یادگیری در خانه.
           </p>
           <div className="b-actions">
             <a className="b-button b-primary" href={appUrl}>
               ورود به بارانک
             </a>
-            <a className="b-button b-secondary" href="#services-title">
+            <a className="b-button b-secondary" href="#discover">
               خدمات بارانک
             </a>
           </div>
@@ -115,23 +109,6 @@ export default function BaranakPage() {
         </figure>
       </section>
 
-      <section className="b-section b-growth" aria-labelledby="services-title">
-        <div className="shell">
-          <div className="b-section-intro">
-            <h2 id="services-title">خدمات بارانک برای خانواده‌ها</h2>
-            <p>از انتخاب تفریح بیرون از خانه تا بازی و پیگیری رشد کودک.</p>
-          </div>
-          <div className="b-play-grid">
-            {Object.values(baranakServices).map((service) => (
-              <article className="b-step" key={service.href}>
-                <h3><Link className="b-text-link" href={service.href}>{service.name}</Link></h3>
-                <p>{service.description}</p>
-              </article>
-            ))}
-          </div>
-        </div>
-      </section>
-
       <section
         className="b-section b-discover"
         id="discover"
@@ -141,11 +118,11 @@ export default function BaranakPage() {
           <div className="b-section-intro">
             <p className="b-eyebrow">برنامهٔ بعدی خانواده</p>
             <h2 id="discover-title">
-              از پیدا کردن خانهٔ بازی تا انتخاب یک برنامه
+              خانهٔ بازی و برنامه‌های کودک را پیدا کنید
             </h2>
             <p>
-              وقتی نمی‌دانید فرزندتان را کجا ببرید، از شهر یا نوع تفریح شروع
-              کنید.
+              بارانک از همهٔ شهرهای ایران پشتیبانی می‌کند؛ نمایش خانه‌های
+              بازی و برنامه‌های هر شهر به اطلاعات منتشرشدهٔ مراکز بستگی دارد.
             </p>
             <p>
               <Link className="b-text-link" href={baranakServices.playhouses.href}>راهنمای پیدا کردن خانه بازی کودک</Link>
@@ -176,12 +153,11 @@ export default function BaranakPage() {
           <div className="b-copy">
             <p className="b-eyebrow">مراجعه‌های فرزندتان</p>
             <h2 id="visits-title">
-              از پذیرش فعال تا سابقهٔ مراجعه، خبر داشته باشید
+              از مراجعهٔ فرزندتان باخبر بمانید
             </h2>
             <p>
               در خانه‌های بازی متصل به ترانک، بخش والدین بارانک وضعیت پذیرش،
-              شعبه و زمان شروع را نشان می‌دهد. هر وقت دربارهٔ مراجعه‌ای سؤال
-              داشتید، می‌توانید سابقه‌اش را دوباره ببینید.
+              شعبه، زمان شروع و سابقهٔ مراجعهٔ فرزندتان را نشان می‌دهد.
             </p>
           </div>
           <div className="b-panel">
@@ -230,11 +206,6 @@ export default function BaranakPage() {
                 دوست دارد انتخاب کند.
               </p>
               <p><Link className="b-text-link" href={baranakServices.games.href}>آشنایی با بازی و یادگیری در بارانک</Link></p>
-              <div className="b-activity-tags">
-                <span>نقاشی</span>
-                <span>معما</span>
-                <span>شمارش</span>
-              </div>
             </article>
             <article className="b-time">
               <span className="b-step-icon">
@@ -264,8 +235,8 @@ export default function BaranakPage() {
             <p className="b-eyebrow">پروندهٔ سلامت کودک</p>
             <h2 id="growth-title">رشد فرزندتان را در طول زمان دنبال کنید</h2>
             <p>
-              اندازه‌گیری‌های رشد و معاینه‌ها را با تاریخ ثبت کنید و هر وقت
-              لازم شد، به سابقهٔ آن‌ها در بخش والدین برگردید.
+              اندازه‌گیری‌های رشد و معاینه‌ها را با تاریخ ثبت کنید و
+              سابقه‌شان را در بخش والدین ببینید.
             </p>
             <p><Link className="b-text-link" href={baranakServices.growth.href}>راهنمای ثبت رشد و معاینه‌های کودک</Link></p>
           </div>
@@ -297,9 +268,8 @@ export default function BaranakPage() {
         aria-labelledby="baranak-close-title"
       >
         <div className="shell">
-          <img src="/media/baranak-mark.png" alt="" width="64" height="64" />
           <h2 id="baranak-close-title">
-            همراه خانواده‌ها، برای خدمات و سرگرمی کودک
+            برنامهٔ بعدی را در بارانک پیدا کنید
           </h2>
           <a className="b-button b-primary" href={appUrl}>
             ورود به بارانک

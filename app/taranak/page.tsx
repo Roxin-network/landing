@@ -133,18 +133,6 @@ const questions = [
     "اگر فروشگاه نداشته باشم، ترانک برایم کاربرد دارد؟",
     "بله. می‌توانید از میز پذیرش، زمان‌گیری، گزارش‌ها و مدیریت تیم برای کار روزانه استفاده کنید.",
   ],
-  [
-    "می‌توانم در دمو چند شعبه را بررسی کنم؟",
-    "موضوع داشبورد و گزارش‌ها را انتخاب کنید تا در جلسه، انتخاب شعبه و مقایسهٔ دوره‌ها را بررسی کنیم.",
-  ],
-  [
-    "خانواده کدام برنامه‌ها را در بارانک می‌بیند؟",
-    "برنامه‌های عمومی واجد شرایط در بارانک نمایش داده می‌شوند. وقتی فروش آنلاین برای برنامه ارائه می‌شود، خانواده می‌تواند از همان مسیر بلیت بخرد.",
-  ],
-  [
-    "در دمو چه می‌بینم؟",
-    "یک مراجعه از پذیرش و ثبت زمان تا تسویه و مرور گزارش مدیر. اگر موضوع دیگری برای مرکزتان مهم است، همان را در فرم انتخاب کنید.",
-  ],
 ];
 
 const chart = [
@@ -176,8 +164,8 @@ export default function Home() {
           <nav className="nav-links" aria-label="بخش‌های صفحه">
             <a href="#workflow">میز پذیرش</a>
             <a href="#dashboard">داشبورد مدیر</a>
-            <a href="#baranak">دیده‌شدن در بارانک</a>
             <a href="#reports">گزارش‌ها</a>
+            <a href="#baranak">دیده‌شدن در بارانک</a>
             <a href="#faq">پرسش‌ها</a>
           </nav>
           <a className="button button-primary" href="#demo">
@@ -205,29 +193,9 @@ export default function Home() {
                 مراحل یک مراجعه
               </a>
             </div>
-            <a className="hero-discovery" href="#baranak">
-              <img
-                src="/media/baranak-mark.png"
-                alt=""
-                width="32"
-                height="32"
-              />
-              <span>
-                <strong>مرکزتان را در بارانک به خانواده‌ها معرفی کنید</strong>
-                <span>از پیدا کردن خانهٔ بازی تا دیدن کلاس‌ها و رویدادها</span>
-              </span>
-            </a>
           </div>
 
           <div className="hero-art">
-            <img
-              className="hero-mark"
-              src="/media/taranak-mark.png"
-              alt=""
-              width="156"
-              height="122"
-              fetchPriority="high"
-            />
             <div className="product-window">
               <div className="product-toolbar">
                 <strong className="product-toolbar-brand">
@@ -268,8 +236,9 @@ export default function Home() {
               <p className="section-kicker">میز پذیرش</p>
               <h2>از ورود کودک تا تحویل، در یک مسیر</h2>
               <p>
-                حتی وقتی دو کودک یک خانواده در ساعت‌های متفاوت می‌رسند، وضعیت هر
-                مراجعه پیش روی پذیرش است.
+                وضعیت هر کودک را جداگانه پیگیری کنید و خرید فروشگاه را به
+                صورت‌حساب خانواده اضافه کنید. برای کسی که فقط از فروشگاه خرید
+                می‌کند هم می‌توانید فروش مستقل ثبت کنید.
               </p>
             </div>
             <div className="workflow-grid">
@@ -282,29 +251,6 @@ export default function Home() {
                   <p>{step.description}</p>
                 </article>
               ))}
-            </div>
-          </div>
-        </section>
-
-        <section className="section section-shop" id="shop">
-          <div className="shell split">
-            <div className="split-copy">
-              <p className="section-kicker">میز فروشگاه</p>
-              <h2>بازی و خرید، یک صورت‌حساب</h2>
-              <p>
-                مراجعهٔ فعال را در میز فروشگاه پیدا کنید و خرید را به همان
-                صورت‌حساب اضافه کنید. برای کسی که فقط از فروشگاه خرید می‌کند هم
-                می‌توانید فروش مستقل ثبت کنید.
-              </p>
-            </div>
-            <div className="visual-card">
-              <div className="product-toolbar">
-                <strong className="product-toolbar-brand">
-                  <Icon name="cart" /> خرید خانواده
-                </strong>
-                <span className="sample-tag">نمای نمونه</span>
-              </div>
-              <Bill />
             </div>
           </div>
         </section>
@@ -373,74 +319,6 @@ export default function Home() {
           </div>
         </section>
 
-        <section
-          className="section section-baranak"
-          id="baranak"
-          aria-labelledby="baranak-title"
-        >
-          <div className="shell split">
-            <div className="split-copy">
-              <p className="section-kicker">ترانک و بارانک</p>
-              <h2 id="baranak-title">
-                وقتی خانواده‌ها دنبال خانهٔ بازی‌اند، مرکز شما را پیدا کنند
-              </h2>
-              <p>
-                پس از تأیید و انتشار صفحهٔ مرکز، خانواده‌ها می‌توانند آن را با
-                جست‌وجوی نام مرکز یا فیلتر شهر و نوع مرکز پیدا کنند و کلاس‌ها و
-                رویدادهای عمومی منتشرشده را همان‌جا ببینند.
-              </p>
-              <p>
-                شما برنامه‌ها را در ترانک مدیریت می‌کنید. برای برنامه‌های واجد
-                شرایطی که فروش آنلاین دارند، خانواده می‌تواند در بارانک بلیت
-                بخرد.
-              </p>
-              <a className="button button-secondary" href="#demo">
-                دیدن این مسیر در دمو
-              </a>
-              <Link className="baranak-product-link" href="/baranak">
-                صفحهٔ معرفی بارانک
-              </Link>
-            </div>
-            <figure className="baranak-preview">
-              <div className="visual-card program-card">
-                <div className="product-toolbar">
-                  <strong className="product-toolbar-brand">
-                    <Icon name="search" /> پیدا کردن مرکز
-                  </strong>
-                </div>
-                <div className="program-details">
-                  <p>جست‌وجوی خانهٔ بازی در تهران</p>
-                  <strong>خانهٔ بازی رنگین‌کمان</strong>
-                  <p>خانهٔ بازی سرپوشیده</p>
-                  <span className="sample-tag">صفحهٔ مرکز</span>
-                </div>
-              </div>
-              <div className="visual-card program-card">
-                <div className="product-toolbar">
-                  <strong className="product-toolbar-brand">
-                    <img
-                      src="/media/baranak-mark.png"
-                      alt=""
-                      width="24"
-                      height="24"
-                    />{" "}
-                    دیدن برنامه‌ها
-                  </strong>
-                </div>
-                <div className="program-details">
-                  <p>خانهٔ بازی رنگین‌کمان</p>
-                  <strong>رویداد رنگ و نقاشی</strong>
-                  <p>پنجشنبه، ساعت ۱۷</p>
-                  <span className="status">بلیت آنلاین</span>
-                </div>
-              </div>
-              <figcaption className="program-caption">
-                مسیر نمونهٔ یک خانواده در بارانک
-              </figcaption>
-            </figure>
-          </div>
-        </section>
-
         <section className="section reports" id="reports">
           <div className="shell">
             <div className="section-heading">
@@ -460,18 +338,6 @@ export default function Home() {
                 <span>تصاویر ترانک با دادهٔ نمونه</span>
               </figcaption>
               <ol className="report-trail-steps">
-                <li>
-                  <h3>
-                    <Icon name="chart" /> داشبورد شعبه
-                  </h3>
-                  <div className="report-trail-metric">
-                    <span>فروش شعبه تا ساعت ۱۸</span>
-                    <strong>
-                      <bdi>{dashboardSales}</bdi> <small>تومان</small>
-                    </strong>
-                  </div>
-                  <p>از فروش کل شعبه شروع کنید.</p>
-                </li>
                 <li>
                   <h3>
                     <Icon name="cart" /> گزارش پرداختی
@@ -518,6 +384,71 @@ export default function Home() {
                 </article>
               ))}
             </div>
+          </div>
+        </section>
+
+        <section
+          className="section section-baranak"
+          id="baranak"
+          aria-labelledby="baranak-title"
+        >
+          <div className="shell split">
+            <div className="split-copy">
+              <p className="section-kicker">ترانک و بارانک</p>
+              <h2 id="baranak-title">
+                وقتی خانواده‌ها دنبال خانهٔ بازی‌اند، مرکز شما را پیدا کنند
+              </h2>
+              <p>
+                پس از تأیید و انتشار صفحهٔ مرکز، خانواده‌ها می‌توانند آن را با
+                جست‌وجوی نام مرکز یا فیلتر شهر و نوع مرکز پیدا کنند و کلاس‌ها و
+                رویدادهای عمومی منتشرشده را همان‌جا ببینند.
+              </p>
+              <p>
+                شما برنامه‌ها را در ترانک مدیریت می‌کنید. برای برنامه‌های واجد
+                شرایطی که فروش آنلاین دارند، خانواده می‌تواند در بارانک بلیت
+                بخرد.
+              </p>
+              <Link className="baranak-product-link" href="/baranak">
+                صفحهٔ معرفی بارانک
+              </Link>
+            </div>
+            <figure className="baranak-preview">
+              <div className="visual-card program-card">
+                <div className="product-toolbar">
+                  <strong className="product-toolbar-brand">
+                    <Icon name="search" /> پیدا کردن مرکز
+                  </strong>
+                </div>
+                <div className="program-details">
+                  <p>جست‌وجوی خانهٔ بازی در تهران</p>
+                  <strong>خانهٔ بازی رنگین‌کمان</strong>
+                  <p>خانهٔ بازی سرپوشیده</p>
+                  <span className="sample-tag">صفحهٔ مرکز</span>
+                </div>
+              </div>
+              <div className="visual-card program-card">
+                <div className="product-toolbar">
+                  <strong className="product-toolbar-brand">
+                    <img
+                      src="/media/baranak-mark.png"
+                      alt=""
+                      width="24"
+                      height="24"
+                    />{" "}
+                    دیدن برنامه‌ها
+                  </strong>
+                </div>
+                <div className="program-details">
+                  <p>خانهٔ بازی رنگین‌کمان</p>
+                  <strong>رویداد رنگ و نقاشی</strong>
+                  <p>پنجشنبه، ساعت ۱۷</p>
+                  <span className="status">بلیت آنلاین</span>
+                </div>
+              </div>
+              <figcaption className="program-caption">
+                مسیر نمونهٔ یک خانواده در بارانک
+              </figcaption>
+            </figure>
           </div>
         </section>
 
@@ -585,22 +516,9 @@ export default function Home() {
             <div className="split-copy">
               <h2>ترانک را برای خانهٔ بازی خودتان ببینید</h2>
               <p>
-                بگویید کدام بخش کار شعبه اولویت شماست تا موضوع دمو را بر همان
-                اساس انتخاب کنیم.
+                یک مراجعه را از پذیرش و ثبت زمان تا تسویه و گزارش مدیر مرور
+                می‌کنیم. در فرم بگویید کدام بخش برای مجموعهٔ شما اولویت دارد.
               </p>
-              <ul className="checklist">
-                {[
-                  "پذیرش و فروشگاه",
-                  "داشبورد و گزارش‌ها",
-                  "مدیریت تیم و صندوق",
-                  "رزرو و فروش برنامه‌ها در بارانک",
-                ].map((topic) => (
-                  <li key={topic}>
-                    <Icon name="check" />
-                    {topic}
-                  </li>
-                ))}
-              </ul>
             </div>
             <DemoForm />
           </div>

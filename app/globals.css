@@ -249,45 +249,12 @@ summary {
 .hero-art {
   min-width: 0;
   min-height: 410px;
-  position: relative;
-  isolation: isolate;
   display: grid;
   align-content: center;
-  padding: 44px 31px 35px;
-  background: var(--sun);
-  border-radius: 48px 120px 48px 48px;
-}
-.hero-art::before {
-  content: "";
-  position: absolute;
-  width: 75px;
-  height: 75px;
-  border: 13px solid var(--lilac);
-  border-radius: 50%;
-  top: 15px;
-  inset-inline-start: -13px;
-  z-index: -1;
-}
-.hero-art::after {
-  content: "";
-  position: absolute;
-  width: 29px;
-  height: 29px;
-  top: 32px;
-  inset-inline-end: 28px;
-  background: var(--pink);
-  border-radius: 80% 24% 75% 24%;
-  transform: rotate(-19deg);
-  z-index: -1;
-}
-.hero-mark {
-  position: absolute;
-  inset-inline-end: 13px;
-  bottom: 14px;
-  width: clamp(76px, 10vw, 128px);
-  height: auto;
-  z-index: 2;
-  filter: drop-shadow(0 3px 1px rgb(55 0 42 / 17%));
+  padding: 31px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 32px;
 }
 .product-window,
 .visual-card {
@@ -435,8 +402,8 @@ summary {
   margin-block-end: 8px;
 }
 .workflow {
-  background: var(--green-tint);
-  border-block: 1px solid #e5e9d1;
+  background: var(--paper);
+  border-block: 1px solid var(--line);
 }
 .workflow-grid,
 .report-grid {
@@ -492,9 +459,6 @@ summary {
 }
 .split-copy .button {
   margin-block-start: 19px;
-}
-.section-shop .visual-card {
-  border: 10px solid #ffe7a1;
 }
 .section-dashboard {
   background: var(--plum);
@@ -645,7 +609,7 @@ summary {
 }
 .report-trail-steps {
   display: grid;
-  grid-template-columns: minmax(0, 0.7fr) minmax(0, 1fr) minmax(0, 1.2fr);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
   padding: 0;
   margin: 0;
   list-style: none;
@@ -690,21 +654,6 @@ summary {
 .report-trail-steps bdi {
   font-variant-numeric: tabular-nums;
 }
-.report-trail-metric {
-  display: grid;
-  gap: 4px;
-  padding: 16px;
-  background: #fff0c6;
-  border-radius: 12px;
-  font-size: 0.88rem;
-}
-.report-trail-metric strong {
-  font-size: clamp(1.05rem, 2.4vw, 1.75rem);
-  font-variant-numeric: tabular-nums;
-}
-.report-trail-metric small {
-  font-size: 0.78rem;
-}
 .reports .report-card {
   border-block-start: 4px solid var(--lilac);
 }
@@ -720,14 +669,12 @@ summary {
 .section-team {
   background: var(--purple-tint);
 }
-.listing,
-.checklist {
+.listing {
   margin: 0;
   list-style: none;
   padding: 12px 16px;
 }
-.listing-row,
-.checklist li {
+.listing-row {
   display: flex;
   gap: 9px;
   align-items: center;
@@ -736,22 +683,13 @@ summary {
   border-bottom: 1px solid var(--line);
   font-size: 0.9rem;
 }
-.listing-row:last-child,
-.checklist li:last-child {
+.listing-row:last-child {
   border-bottom: 0;
 }
-.listing-row svg,
-.checklist svg {
+.listing-row svg {
   width: 19px;
   height: 19px;
   flex: 0 0 auto;
-}
-.checklist {
-  padding-inline: 0;
-}
-.checklist li {
-  justify-content: flex-start;
-  border-color: rgb(55 0 42 / 19%);
 }
 .team-note {
   display: flex;
@@ -782,32 +720,6 @@ summary {
   text-decoration: underline;
   text-underline-offset: 4px;
   font-size: 0.9rem;
-}
-.hero-discovery {
-  display: inline-flex;
-  align-items: center;
-  gap: 12px;
-  margin-block-start: 20px;
-  padding: 8px 12px;
-  background: var(--green-tint);
-  border: 1px solid #dce8b9;
-  border-radius: 12px;
-}
-.hero-discovery:hover strong {
-  text-decoration: underline;
-  text-underline-offset: 4px;
-}
-.hero-discovery img {
-  flex: 0 0 32px;
-  object-fit: contain;
-}
-.hero-discovery strong,
-.hero-discovery span span {
-  display: block;
-  font-size: 0.88rem;
-}
-.hero-discovery span span {
-  color: var(--ink);
 }
 .baranak-preview {
   display: grid;
@@ -869,7 +781,8 @@ summary {
   padding: 3px 0 13px;
 }
 .demo {
-  background: var(--sun);
+  background: var(--paper);
+  border-block-start: 1px solid var(--line);
 }
 .demo-layout {
   display: grid;
@@ -883,7 +796,7 @@ summary {
 .demo-form {
   padding: clamp(17px, 3vw, 28px);
   background: var(--white);
-  border: 1px solid #edd29b;
+  border: 1px solid var(--line);
   border-radius: 24px;
   box-shadow: var(--shadow);
 }
@@ -936,10 +849,6 @@ summary {
   border-radius: 10px;
   background: var(--green-tint);
 }
-.section-shop .visual-card > .product-bill {
-  margin: 12px;
-  padding: 14px 16px;
-}
 .site-footer {
   background: var(--paper);
   padding-block: 21px;
@@ -966,7 +875,6 @@ summary {
   .hero-art {
     min-height: 365px;
     padding-inline: 19px;
-    border-start-end-radius: 80px;
   }
   .report-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1005,22 +913,8 @@ summary {
   }
   .hero-art {
     min-height: 0;
-    border-radius: 30px 75px 30px 30px;
-    padding: 28px 12px 40px;
-  }
-  .hero-art::before {
-    border-width: 9px;
-    width: 49px;
-    height: 49px;
-  }
-  .hero-art::after {
-    width: 19px;
-    height: 19px;
-    top: 18px;
-  }
-  .hero-mark {
-    bottom: 4px;
-    width: 64px;
+    border-radius: 24px;
+    padding: 12px;
   }
   .hero-art .product-grid {
     grid-template-columns: minmax(0, 1fr);

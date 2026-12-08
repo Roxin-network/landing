@@ -42,8 +42,18 @@ test('Taranak server content, production discovery and preview indexing safeguar
         'کارکرد کامل آفلاین تأیید نشده است.',
         'امکان انتقال اطلاعات از نرم‌افزار قبلی تأیید نشده است.',
       ]) assert.ok(html.includes(text), 'missing server content: ' + text);
-      assert.equal((html.match(/<details\\b/g) || []).length, 9);
-      assert.equal((html.match(/<summary\\b/g) || []).length, 9);
+      assert.equal((html.match(/<details\\b/g) || []).length, 6);
+      assert.equal((html.match(/<summary\\b/g) || []).length, 6);
+      const ids = [...html.matchAll(/\\bid="([^"]+)"/g)].map(match => match[1]);
+      assert.equal(new Set(ids).size, ids.length, 'duplicate page IDs');
+      for (const [, target] of html.matchAll(/href="#([^"]+)"/g)) {
+        assert.ok(ids.includes(target), 'missing anchor target: ' + target);
+      }
+      assert.equal((html.match(/class="product-bill"/g) || []).length, 1);
+      assert.equal((html.match(/پذیرش و فروشگاه/g) || []).length, 1, 'demo topics should appear only in the form');
+      assert.ok(html.includes('فروش مستقل ثبت کنید'));
+      assert.ok(html.includes('/media/taranak-report-row.webp'));
+      assert.ok(html.includes('/media/taranak-invoice-detail.webp'));
       assert.ok(html.includes('href="/baranak"'));
       assert.ok(html.includes('href="#demo"'));
       const form = html.match(/<form\\b[^>]*>/)[0];
@@ -133,6 +143,11 @@ test('Baranak service pages render useful linked content and matching breadcrumb
       const services = Object.values(baranakServices);
       const render = Page => renderToStaticMarkup(createElement(Page));
       const hubHtml = render(hub.default);
+      const ids = [...hubHtml.matchAll(/\\bid="([^"]+)"/g)].map(match => match[1]);
+      assert.equal(new Set(ids).size, ids.length, 'duplicate page IDs');
+      for (const [, target] of hubHtml.matchAll(/href="#([^"]+)"/g)) {
+        assert.ok(ids.includes(target), 'missing anchor target: ' + target);
+      }
       const titles = new Set([hub.metadata.title]);
       const descriptions = new Set([hub.metadata.description]);
       for (const route of ${JSON.stringify(serviceRoutes)}) {
@@ -146,6 +161,8 @@ test('Baranak service pages render useful linked content and matching breadcrumb
         assert.ok(html.includes('<h2'));
         assert.ok(html.includes('href="/baranak"'));
         assert.ok(hubHtml.includes('href="' + service.href + '"'));
+        assert.equal(hubHtml.split('href="' + service.href + '"').length - 1, 1,
+          'each service needs one contextual body link');
         for (const related of services.filter(item => item.href !== service.href)) {
           assert.ok(html.includes('href="' + related.href + '"'));
         }
