@@ -33,7 +33,7 @@ export default function DemoForm() {
       });
       if (!response.ok) throw new Error("Request not confirmed");
       form.reset();
-      setStatus("درخواست دمو ارسال شد.");
+      setStatus("درخواست مشاوره ارسال شد.");
       trackDemoRequest();
     } catch {
       setStatus(
@@ -91,7 +91,7 @@ export default function DemoForm() {
           />
         </label>
         <label className="form-field">
-          <span>موضوع دمو (اختیاری)</span>
+          <span>موضوع مشاوره (اختیاری)</span>
           <select name="topic" defaultValue="" disabled={pending}>
             <option value="">انتخاب کنید</option>
             <option value="reception">پذیرش و فروشگاه</option>
@@ -106,7 +106,7 @@ export default function DemoForm() {
         type="submit"
         disabled={pending}
       >
-        درخواست دمو
+        درخواست مشاوره
       </button>
       <p className="form-status" role="status">
         {status}
