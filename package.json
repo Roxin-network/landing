@@ -10,6 +10,7 @@
     "build:production": "pnpm build",
     "test:seo": "node --test tests/seo.test.cjs tests/seo-deployment.test.cjs",
     "test:demo": "node --test tests/demo.test.cjs",
+    "test:analytics": "node --test tests/analytics.test.cjs",
     "check:seo:deployment": "node scripts/check-seo-deployment.mjs"
   },
   "dependencies": {

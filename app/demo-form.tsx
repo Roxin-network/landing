@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState, type FormEvent } from "react";
+import { trackDemoRequest } from "./analytics";
 
 export default function DemoForm() {
   const sending = useRef(false);
@@ -33,6 +34,7 @@ export default function DemoForm() {
       if (!response.ok) throw new Error("Request not confirmed");
       form.reset();
       setStatus("درخواست دمو ارسال شد.");
+      trackDemoRequest();
     } catch {
       setStatus(
         "ارسال درخواست تأیید نشد. اطلاعات شما حفظ شده است؛ لطفاً دوباره تلاش کنید.",
