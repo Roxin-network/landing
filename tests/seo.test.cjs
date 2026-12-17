@@ -32,7 +32,7 @@ test('Taranak server content, production discovery and preview indexing safeguar
       assert.equal((html.match(/<h1\\b/g) || []).length, 1);
       assert.equal((html.match(/<main\\b/g) || []).length, 1);
       const heading = html.match(/<h1\\b[^>]*>(.*?)<\\/h1>/s)[1].replace(/<[^>]*>/g, '');
-      assert.ok(heading.includes('مدیریت خانهٔ بازی'));
+      assert.equal(heading, 'مدیریت و حسابداری خانه بازی؛ جذب مشتری و فروش اینترنتی');
       for (const text of [
         'ترانک؛ نرم‌افزار مدیریت خانهٔ بازی', 'پیگیری زمان بازی',
         'هزینهٔ ترانک چقدر است؟',
@@ -77,7 +77,7 @@ test('Taranak server content, production discovery and preview indexing safeguar
         assert.ok(html.includes('name="' + field + '"'));
       }
       assert.ok(indexablePaths.includes('/taranak'));
-      assert.ok(taranak.metadata.title.includes('نرم‌افزار مدیریت خانهٔ بازی'));
+      assert.ok(taranak.metadata.title.includes('مدیریت و حسابداری خانه بازی، جذب مشتری و فروش اینترنتی'));
       assert.ok(taranak.metadata.description.includes('ترانک'));
       assert.equal(taranak.metadata.robots.index, enabled);
       assert.equal(taranak.metadata.robots.follow, enabled);
