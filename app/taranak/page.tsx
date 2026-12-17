@@ -169,9 +169,9 @@ export default function Home() {
       <main id="main">
         <section className="hero shell" aria-labelledby="hero-title">
           <div className="hero-copy">
-            <p className="eyebrow">ترانک؛ نرم‌افزار مدیریت خانهٔ بازی</p>
+            <p className="eyebrow">ترانک</p>
             <h1 className="hero-title" id="hero-title">
-              مدیریت خانهٔ بازی، <span>از اولین پذیرش تا آخرین تسویه</span>
+              نرم‌افزار  <span>حسابداری و مدیریت </span> خانه‌بازی
             </h1>
             <p>
               مراجعهٔ هر کودک، زمان بازی و صورت‌حساب خانواده را در یک مسیر
