@@ -32,7 +32,7 @@ test('Taranak server content, production discovery and preview indexing safeguar
       assert.equal((html.match(/<h1\\b/g) || []).length, 1);
       assert.equal((html.match(/<main\\b/g) || []).length, 1);
       const heading = html.match(/<h1\\b[^>]*>(.*?)<\\/h1>/s)[1].replace(/<[^>]*>/g, '');
-      assert.equal(heading, 'مدیریت و حسابداری خانه بازی؛ جذب مشتری و فروش اینترنتی');
+      assert.equal(heading, 'از پذیرش کودک تا صورت‌حساب خانواده');
       for (const text of [
         'ترانک؛ نرم‌افزار مدیریت خانهٔ بازی', 'پیگیری زمان بازی',
         'هزینهٔ ترانک چقدر است؟',
@@ -40,24 +40,37 @@ test('Taranak server content, production discovery and preview indexing safeguar
         'شرایط آموزش و پشتیبانی چیست؟', 'آیا می‌توانم اطلاعات نرم‌افزار قبلی را منتقل کنم؟',
       ]) assert.ok(html.includes(text), 'missing server content: ' + text);
       const faq = html.match(/<section\\b[^>]*id="faq"[^>]*>(.*?)<\\/section>/s)[1];
-      assert.equal((faq.match(/<details\\b/g) || []).length, 4);
-      assert.equal((faq.match(/<summary\\b/g) || []).length, 4);
+      assert.equal((faq.match(/<details\\b/g) || []).length, 7);
+      assert.equal((faq.match(/<summary\\b/g) || []).length, 7);
       for (const [, answer] of faq.matchAll(/<details\\b[^>]*>.*?<\\/summary>(.*?)<\\/details>/gs)) {
         assert.ok(answer.replace(/<[^>]*>/g, '').trim().length > 40, 'FAQ answer must be in server HTML');
       }
-      for (const text of ['اتصال اینترنت', 'پیش از خرید', 'انتقال خودکار اطلاعات جزو امکانات اعلام‌شده نیست.']) {
+      for (const text of ['اتصال اینترنت', 'اشتراک برای یک سال کامل از ۴۰٬۰۰۰٬۰۰۰ ریال', 'ثبت‌نام کنید']) {
         assert.ok(faq.includes(text), 'missing buyer qualification: ' + text);
       }
       for (const text of ['عملیات و فروش', 'مشتریان و بسته‌ها', 'انبار و حسابداری', 'شیفت و پرسنل']) {
         assert.ok(html.includes(text), 'report detail must be in server HTML: ' + text);
       }
       const pricing = html.match(/<section\\b[^>]*id="pricing"[^>]*>(.*?)<\\/section>/s)[1];
-      for (const text of ['رایگان، برای همیشه', 'اشتراک', 'کاتالوگ']) {
+      for (const text of ['رایگان، برای همیشه', '۱ ماه رایگان', 'جذب مشتری و فروش آنلاین', 'صفر تومان', '۴۰٬۰۰۰٬۰۰۰ ریال', '۴٬۰۰۰٬۰۰۰ تومان', 'اشتراک', 'کاتالوگ']) {
         assert.ok(pricing.includes(text), 'missing commercial boundary: ' + text);
       }
       assert.ok(!/<details\\b|\\bhidden(?:[\\s=>])/.test(pricing), 'pricing must be visible without interaction');
       assert.ok(!/<main\\b[^>]*\\bhidden(?:[\\s=>])/.test(html));
       assert.ok(html.indexOf('id="pricing"') < html.indexOf('id="faq"'));
+      const hero = html.match(/<section\\b[^>]*aria-labelledby="hero-title"[^>]*>(.*?)<\\/section>/s)[1];
+      for (const text of ['شروع ۱ ماه رایگان', 'مدیریت کسب‌وکار: ۱ ماه رایگان؛ ادامه با اشتراک', 'اشتراک سالانه از ۴۰٬۰۰۰٬۰۰۰ ریال', 'رایگان، برای همیشه']) {
+        assert.ok(hero.includes(text), 'missing trial context: ' + text);
+      }
+      const shortcuts = html.match(/<nav class="mobile-shortcuts"[^>]*>(.*?)<\\/nav>/s)[1];
+      for (const target of ['#pricing', '#faq']) assert.ok(shortcuts.includes('href="' + target + '"'));
+      assert.ok(html.includes('id="getting-started"'));
+      const trial = html.match(/<section\\b[^>]*aria-labelledby="trial-start-title"[^>]*>(.*?)<\\/section>/s)[1];
+      assert.ok(trial.includes('href="https://taranak.app"'));
+      assert.ok(trial.includes('شروع ۱ ماه رایگان'));
+      assert.ok(trial.includes('اشتراک برای یک سال کامل از ۴۰٬۰۰۰٬۰۰۰ ریال'));
+      assert.ok(!html.includes('۶ ماه رایگان'), 'outdated trial offer must not be rendered');
+      assert.ok(html.indexOf('id="demo"') < html.indexOf('class="section trial-start"'));
       const ids = [...html.matchAll(/\\bid="([^"]+)"/g)].map(match => match[1]);
       assert.equal(new Set(ids).size, ids.length, 'duplicate page IDs');
       for (const [, target] of html.matchAll(/href="#([^"]+)"/g)) {

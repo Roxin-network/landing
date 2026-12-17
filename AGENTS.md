@@ -37,3 +37,8 @@ Present opinions as analysis from each role's perspective. Clearly attribute any
 - Preserve unique product metadata, self-referencing canonical URLs, sitemap entries, and search crawler access. Production indexing targets `https://www.roxinlabs.ir`; previews must remain noindex.
 - Ordinary builds must be indexable on the canonical Roxin domain without environment setup. Automatically disable indexing for Vercel previews/development; other staging deployments must explicitly set `ROXIN_ENABLE_INDEXING=false` at build time.
 - Verify SEO changes with `pnpm test:seo`. Do not claim indexing, ranking, or AI citations without external evidence.
+
+## Taranak commercial offer
+
+- Customer discovery and online selling are free forever. Business management is free for one month, then requires a subscription starting at IRR 40,000,000 for a full year.
+- Keep these offers distinct in landing copy. Do not invent paid prices, trial activation rules, payment requirements, or cancellation terms.
