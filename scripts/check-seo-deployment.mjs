@@ -4,6 +4,7 @@ const canonicalOrigin = 'https://www.roxinlabs.ir';
 const paths = [
   '/', '/baranak', '/taranak',
   '/baranak/playhouses', '/baranak/workshops', '/baranak/games', '/baranak/growth',
+  '/taranak/admission', '/taranak/accounting', '/taranak/online-sales',
 ];
 const blocksIndexing = value => /\b(noindex|none)\b/i.test(value ?? '');
 

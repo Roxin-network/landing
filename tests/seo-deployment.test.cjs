@@ -2,7 +2,10 @@ const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const { createServer } = require('node:http');
 
-const servicePaths = ['/baranak/playhouses', '/baranak/workshops', '/baranak/games', '/baranak/growth'];
+const servicePaths = [
+  '/baranak/playhouses', '/baranak/workshops', '/baranak/games', '/baranak/growth',
+  '/taranak/admission', '/taranak/accounting', '/taranak/online-sales',
+];
 
 test('deployment checks reject HTTP, indexing, canonical, and sitemap regressions', async t => {
   const { checkDeployment } = await import('../scripts/check-seo-deployment.mjs');

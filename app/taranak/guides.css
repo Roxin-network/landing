@@ -1,0 +1,278 @@
+/* Guide direction follows Unslop by Damir Sokolovsky (@heydamir), CC BY 4.0. */
+.t-guide {
+  color: var(--plum);
+  background: var(--paper);
+}
+.t-guide :is(h1, h2, h3) {
+  font-weight: 400;
+  letter-spacing: 0;
+  line-height: 1.4;
+}
+.t-guide h1 {
+  font-size: clamp(2rem, 3.6vw, 3.25rem);
+  text-wrap: balance;
+}
+.t-guide h2 {
+  font-size: clamp(1.5rem, 2.4vw, 2rem);
+}
+.t-guide h3 {
+  font-size: 1.125rem;
+}
+.t-guide p {
+  color: var(--ink);
+}
+.t-guide-header {
+  border-block-end: 1px solid var(--line);
+  background: var(--white);
+}
+.t-guide-nav,
+.t-guide-brand,
+.t-guide-links,
+.t-guide-actions,
+.t-guide-footer .shell {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+}
+.t-guide-nav {
+  min-block-size: 80px;
+  justify-content: space-between;
+}
+.t-guide-brand {
+  gap: 8px;
+  white-space: nowrap;
+  font-size: 1.25rem;
+}
+.t-guide-brand img {
+  object-fit: contain;
+}
+.t-guide-links {
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  font-size: 0.875rem;
+}
+.t-guide-links a {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 44px;
+}
+.t-guide-links a[aria-current="page"] {
+  text-decoration: underline;
+  text-underline-offset: 8px;
+}
+.t-guide-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-block-size: 48px;
+  padding: 8px 20px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  font-size: 0.9375rem;
+  text-align: center;
+}
+.t-guide-primary {
+  color: var(--white);
+  background: var(--plum);
+  border-color: var(--plum);
+}
+.t-guide-primary:hover {
+  background: var(--ink);
+  border-color: var(--ink);
+}
+.t-guide-secondary:hover {
+  background: var(--white);
+}
+.t-guide-breadcrumbs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding-block-start: 24px;
+  color: var(--ink);
+  font-size: 0.8125rem;
+}
+.t-guide-breadcrumbs a,
+.taranak-guide-link {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.taranak-guide-link {
+  display: inline-block;
+  margin-block-start: 12px;
+  color: var(--plum);
+}
+.t-guide-links a:hover,
+.t-guide-breadcrumbs a:hover,
+.taranak-guide-link:hover,
+.t-guide-footer a:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.t-guide-hero {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  gap: 64px;
+  padding-block: 64px 80px;
+}
+.t-guide-hero > * {
+  min-inline-size: 0;
+}
+.t-guide-kicker {
+  margin-block-end: 12px;
+  font-size: 0.875rem;
+}
+.t-guide-description {
+  margin-block-start: 24px;
+  font-size: 1.0625rem;
+}
+.t-guide-actions {
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-block-start: 24px;
+}
+.t-guide-proof {
+  padding: 24px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--white);
+}
+.t-guide-proof img {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+  border-radius: 4px;
+}
+.t-guide-proof figcaption {
+  margin-block-start: 16px;
+  color: var(--ink);
+  font-size: 0.8125rem;
+}
+.t-guide-discovery {
+  inline-size: min(100%, 360px);
+  margin-inline: auto;
+}
+.t-guide-bill-heading {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding-block-end: 24px;
+  border-block-end: 1px solid var(--line);
+}
+.t-guide-bill {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+.t-guide-bill > div {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  padding-block: 16px;
+}
+.t-guide-bill dd {
+  margin: 0;
+}
+.t-guide-bill > div:last-child {
+  border-block-start: 1px solid var(--line);
+  font-size: 1.125rem;
+}
+.t-guide-reading {
+  max-inline-size: 72ch;
+  margin-inline: auto;
+}
+.t-guide-reading > section {
+  padding-block: 40px;
+  border-block-start: 1px solid var(--line);
+}
+.t-guide-reading p,
+.t-guide-reading :is(ul, ol) {
+  margin-block-start: 16px;
+}
+.t-guide-reading :is(ul, ol) {
+  padding-inline-start: 24px;
+}
+.t-guide-reading li + li {
+  margin-block-start: 12px;
+}
+.t-guide-reading details {
+  padding-block: 16px;
+  border-block-end: 1px solid var(--line);
+}
+.t-guide-reading summary {
+  min-block-size: 44px;
+  padding-inline-end: 8px;
+}
+.t-guide-reading summary::marker {
+  color: var(--plum);
+}
+.t-guide-offer {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 40px;
+  margin-block: 40px;
+  padding: 32px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--white);
+}
+.t-guide-offer p {
+  margin-block-start: 16px;
+}
+.t-guide-related {
+  padding-block: 40px 64px;
+}
+.t-guide-related ul {
+  margin-block: 16px;
+  padding-inline-start: 24px;
+}
+.t-guide-related li + li {
+  margin-block-start: 8px;
+}
+.t-guide-related li a {
+  margin: 0;
+}
+.t-guide-footer {
+  padding-block: 32px;
+  border-block-start: 1px solid var(--line);
+  background: var(--white);
+  color: var(--ink);
+  font-size: 0.875rem;
+}
+.t-guide-footer .shell {
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+@media (max-width: 760px) {
+  .t-guide .shell {
+    inline-size: calc(100% - 48px);
+  }
+  .t-guide-nav {
+    flex-wrap: wrap;
+    gap: 8px 16px;
+    padding-block: 16px;
+  }
+  .t-guide-links {
+    order: 3;
+    flex-basis: 100%;
+    gap: 0 16px;
+  }
+  .t-guide-hero,
+  .t-guide-offer {
+    grid-template-columns: 1fr;
+    gap: 32px;
+  }
+  .t-guide-hero {
+    padding-block: 40px 48px;
+  }
+  .t-guide-reading > section {
+    padding-block: 32px;
+  }
+  .t-guide-offer {
+    padding: 24px;
+  }
+  .t-guide-related {
+    padding-block: 32px 48px;
+  }
+}

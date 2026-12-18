@@ -2,6 +2,7 @@ import type { CSSProperties } from "react";
 import Link from "next/link";
 import DemoForm from "../demo-form";
 import { pageMetadata } from "../seo";
+import { taranakFeatures } from "./features";
 
 export const metadata = pageMetadata(
   "/taranak",
@@ -260,6 +261,9 @@ export default function Home() {
                 صورت‌حساب خانواده اضافه کنید. برای کسی که فقط از فروشگاه خرید
                 می‌کند هم می‌توانید فروش مستقل ثبت کنید.
               </p>
+              <Link className="taranak-guide-link" href={taranakFeatures.admission.href}>
+                راهنمای پذیرش کودک و صورتحساب خانواده
+              </Link>
             </div>
             <div className="workflow-grid">
               {workflow.map((step) => (
@@ -348,6 +352,9 @@ export default function Home() {
                 گزارش مرتبط را باز کنید تا بدانید چه چیزی تغییر کرده و در
                 محدودهٔ دسترسی‌تان، سند مربوط را ببینید.
               </p>
+              <Link className="taranak-guide-link" href={taranakFeatures.accounting.href}>
+                راهنمای حسابداری و گزارش‌های خانهٔ بازی
+              </Link>
             </div>
             <figure
               className="report-trail landing-visual"
@@ -479,6 +486,11 @@ export default function Home() {
               <p>
                 جذب مشتری و فروش آنلاین از طریق بارانک، رایگان و همیشگی است؛
                 حتی پس از پایان ۱ ماه رایگان مدیریت کسب‌وکار.
+              </p>
+              <p>
+                <Link className="taranak-guide-link" href={taranakFeatures.onlineSales.href}>
+                  راهنمای معرفی مرکز و فروش آنلاین بلیت
+                </Link>
               </p>
               <Link className="baranak-product-link" href="/baranak">
                 صفحهٔ معرفی بارانک

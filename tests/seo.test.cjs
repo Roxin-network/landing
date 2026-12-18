@@ -6,6 +6,7 @@ const { tmpdir } = require('node:os');
 const { join } = require('node:path');
 
 const serviceRoutes = ['playhouses', 'workshops', 'games', 'growth'];
+const taranakRoutes = ['admission', 'accounting', 'online-sales'];
 
 test('Taranak server content, production discovery and preview indexing safeguards', () => {
   const output = mkdtempSync(join(tmpdir(), 'roxin-seo-'));
@@ -13,6 +14,7 @@ test('Taranak server content, production discovery and preview indexing safeguar
     execFileSync(process.execPath, [
       require.resolve('typescript/bin/tsc'),
       'app/seo.ts', 'app/sitemap.ts', 'app/robots.ts', 'app/taranak/page.tsx',
+      ...taranakRoutes.map(route => `app/taranak/${route}/page.tsx`),
       '--outDir', output, '--module', 'commonjs', '--target', 'es2020',
       '--jsx', 'react-jsx', '--esModuleInterop', '--skipLibCheck',
     ]);
@@ -97,6 +99,75 @@ test('Taranak server content, production discovery and preview indexing safeguar
       if (siteOrigin) {
         assert.equal(taranak.metadata.alternates.canonical, siteOrigin + '/taranak');
       } else assert.equal(taranak.metadata.alternates, undefined);
+      const { taranakFeatures } = require('./taranak/features.js');
+      const titles = new Set([taranak.metadata.title]);
+      const descriptions = new Set([taranak.metadata.description]);
+      for (const route of ${JSON.stringify(taranakRoutes)}) {
+        const path = '/taranak/' + route;
+        const feature = Object.values(taranakFeatures).find(item => item.href === path);
+        assert.ok(feature, 'guide missing from feature list: ' + path);
+        assert.ok(indexablePaths.includes(path), 'guide missing from indexing allowlist: ' + path);
+        assert.ok(html.includes('href="' + path + '"'), 'overview must link to guide: ' + path);
+        const guide = require('./taranak/' + route + '/page.js');
+        const guideHtml = renderToStaticMarkup(createElement(guide.default));
+        assert.equal((guideHtml.match(/<h1\\b/g) || []).length, 1);
+        assert.equal((guideHtml.match(/<main\\b/g) || []).length, 1);
+        assert.ok(guideHtml.includes('<h1>' + feature.name + '</h1>'));
+        assert.ok(!titles.has(guide.metadata.title), 'guide title must be unique');
+        assert.ok(!descriptions.has(guide.metadata.description), 'guide description must be unique');
+        titles.add(guide.metadata.title);
+        descriptions.add(guide.metadata.description);
+        assert.equal(guide.metadata.robots.index, enabled);
+        assert.equal(guide.metadata.robots.follow, enabled);
+        if (siteOrigin) {
+          assert.equal(guide.metadata.alternates.canonical, new URL(path, siteOrigin).href);
+          const schema = JSON.parse(guideHtml.match(/<script type="application\\/ld\\+json">(.*?)<\\/script>/s)[1]);
+          assert.equal(schema['@type'], 'BreadcrumbList');
+          assert.deepEqual(schema.itemListElement.map(item => item.position), [1, 2, 3]);
+          assert.equal(schema.itemListElement[1].item, siteOrigin + '/taranak');
+          assert.equal(schema.itemListElement[2].item, guide.metadata.alternates.canonical);
+          assert.equal(schema.itemListElement[2].name, feature.name);
+        } else {
+          assert.equal(guide.metadata.alternates, undefined);
+          assert.ok(!guideHtml.includes('application/ld+json'));
+        }
+        for (const sibling of Object.values(taranakFeatures).filter(item => item.href !== path)) {
+          assert.ok(guideHtml.includes('href="' + sibling.href + '"'), 'missing sibling link');
+        }
+        for (const target of ['/taranak', '/taranak#pricing', '/taranak#demo', 'https://taranak.app']) {
+          assert.ok(guideHtml.includes('href="' + target + '"'), 'missing guide destination: ' + target);
+        }
+        const guideIds = [...guideHtml.matchAll(/\\bid="([^"]+)"/g)].map(match => match[1]);
+        assert.equal(new Set(guideIds).size, guideIds.length, 'duplicate guide IDs');
+        for (const [, target] of guideHtml.matchAll(/href="#([^"]+)"/g)) {
+          assert.ok(guideIds.includes(target), 'missing guide anchor target');
+        }
+        assert.equal((guideHtml.match(/<details\\b/g) || []).length, 3);
+        for (const [, answer] of guideHtml.matchAll(/<details\\b[^>]*>.*?<\\/summary>(.*?)<\\/details>/gs)) {
+          assert.ok(answer.replace(/<[^>]*>/g, '').trim().length > 40, 'guide FAQ answer must be in server HTML');
+        }
+        const offer = guideHtml.match(/<section\\b[^>]*aria-labelledby="guide-offer-title"[^>]*>(.*?)<\\/section>/s)[1];
+        for (const text of ['برای همیشه رایگان', '۱ ماه', '۴۰٬۰۰۰٬۰۰۰ ریال', '۴٬۰۰۰٬۰۰۰ تومان', 'یک سال کامل', 'اشتراک']) {
+          assert.ok(offer.includes(text), 'missing guide commercial boundary: ' + text);
+        }
+        assert.ok(!/<details\\b|\\bhidden(?:[\\s=>])/.test(offer), 'guide pricing must be visible');
+        assert.ok(!/<main\\b[^>]*\\bhidden(?:[\\s=>])/.test(guideHtml));
+        if (route === 'admission') {
+          for (const text of ['۱۰۴۲', '۲۴۰٬۰۰۰', '۸۰٬۰۰۰', '۳۲۰٬۰۰۰', 'فروش مستقل', 'تعرفهٔ پیشنهادی']) {
+            assert.ok(guideHtml.includes(text), 'missing admission example or qualification: ' + text);
+          }
+        } else if (route === 'accounting') {
+          for (const text of ['۱۰۴۲', 'محدودهٔ دسترسی', 'گردش حساب', 'تراز آزمایشی', 'اختلاف', '/media/taranak-invoice-detail.webp']) {
+            assert.ok(guideHtml.includes(text), 'missing accounting detail: ' + text);
+          }
+        } else {
+          for (const text of ['تأیید و انتشار', 'واجد شرایط', 'به اشتراک مدیریت وابسته نیستند', '/media/baranak-discovery.webp']) {
+            assert.ok(guideHtml.includes(text), 'missing online sales qualification: ' + text);
+          }
+          assert.ok(guideHtml.includes('href="/baranak/playhouses"'));
+          assert.ok(guideHtml.includes('href="/baranak/workshops"'));
+        }
+      }
       for (const path of indexablePaths) {
         const meta = pageMetadata(path, 'Product title', 'Product description');
         assert.equal(meta.robots.index, enabled);

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { baranakServices } from "./baranak/services";
+import { taranakFeatures } from "./taranak/features";
 
 function getSiteOrigin() {
   try {
@@ -32,6 +33,7 @@ export const indexablePaths = [
   "/baranak",
   ...Object.values(baranakServices).map((service) => service.href),
   "/taranak",
+  ...Object.values(taranakFeatures).map((feature) => feature.href),
   "/about",
   "/contact",
 ] as const;
