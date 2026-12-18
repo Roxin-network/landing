@@ -1201,23 +1201,3 @@ summary {
     transition: none !important;
   }
 }
-
-/* Visuals can move; reading and navigation never depend on motion support. */
-@media (min-width: 761px) and (prefers-reduced-motion: no-preference) {
-  @supports (animation-timeline: view()) and (animation-range: entry 0% entry 100%) {
-    .b-landing .landing-visual {
-      animation: landing-rise 1s linear both;
-      animation-timeline: view();
-      animation-range: entry 0% entry 100%;
-    }
-  }
-}
-
-@keyframes landing-rise {
-  from {
-    transform: translateY(24px) scale(0.98);
-  }
-  to {
-    transform: none;
-  }
-}
