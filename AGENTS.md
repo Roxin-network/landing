@@ -42,3 +42,7 @@ Present opinions as analysis from each role's perspective. Clearly attribute any
 
 - Customer discovery and online selling are free forever. Business management is free for one month, then requires a subscription starting at IRR 40,000,000 for a full year.
 - Keep these offers distinct in landing copy. Do not invent paid prices, trial activation rules, payment requirements, or cancellation terms.
+
+## Persian interface copy
+
+- Use simple, natural Persian with a moderately formal tone. Keep sentences short, clear, and easy to read.

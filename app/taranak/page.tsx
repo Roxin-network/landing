@@ -181,7 +181,7 @@ export default function Home() {
 
       <nav className="mobile-shortcuts" aria-label="دسترسی سریع">
         <a href="#pricing">هزینه و دورهٔ رایگان</a>
-        <a href="#faq">پرسش‌های شروع</a>
+        <a href="#faq">سوالات متداول</a>
       </nav>
 
       <main id="main">
@@ -492,9 +492,6 @@ export default function Home() {
                   راهنمای معرفی مرکز و فروش آنلاین بلیت
                 </Link>
               </p>
-              <Link className="baranak-product-link" href="/baranak">
-                صفحهٔ معرفی بارانک
-              </Link>
             </div>
             <figure className="baranak-preview landing-visual">
               <div className="visual-card program-card">
