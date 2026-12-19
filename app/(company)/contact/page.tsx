@@ -18,7 +18,6 @@ export default function ContactPage() {
           <p>تلفن: <span dir="ltr">+989119077338</span></p>
           <p>ایمیل: <a className="r-text-link" href="mailto:hi@baranak.app" dir="ltr">hi@baranak.app</a></p>
           <p>{address}</p>
-          <a className="r-text-link" href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(address)}`}>مشاهده روی نقشه</a>
       </div>
     </main>
   );
