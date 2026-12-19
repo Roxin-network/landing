@@ -463,6 +463,30 @@
 .r-inner-page > .r-info-card {
   max-width: 680px;
 }
+.r-contact-form {
+  margin-block-start: 24px;
+  box-shadow: none;
+}
+.r-contact-form .form-field input,
+.r-contact-form .form-field textarea {
+  width: 100%;
+  min-height: 46px;
+  padding: 8px 12px;
+  color: var(--r-ink);
+  background: var(--r-white);
+  border: 1px solid var(--r-line);
+  border-radius: 10px;
+  font: inherit;
+}
+.r-contact-message {
+  grid-column: 1 / -1;
+}
+.r-contact-message textarea {
+  resize: vertical;
+}
+.r-contact-form .form-status:not(:empty) {
+  background: var(--r-tint);
+}
 .r-inner-page > .r-section {
   padding-block: 28px 0;
 }

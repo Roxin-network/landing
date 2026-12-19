@@ -50,19 +50,26 @@ export async function POST(request: Request) {
   if (!input || typeof input !== "object" || Array.isArray(input)) {
     return Response.json({ error: "Invalid request" }, { status: 400 });
   }
-  const { name, place, phone, topic } = input as Record<string, unknown>;
+  const { kind, name, place, phone, topic, message } = input as Record<string, unknown>;
+  const contact = kind === "contact";
   const validText = (value: unknown): value is string =>
     typeof value === "string" &&
     value.trim().length > 0 &&
     value.length <= 100 &&
     !/\p{Cc}/u.test(value);
   if (
+    (kind !== undefined && !contact) ||
     !validText(name) ||
-    !validText(place) ||
     typeof phone !== "string" ||
     !/^\+?[۰-۹٠-٩0-9]{7,22}$/.test(phone) ||
-    typeof topic !== "string" ||
-    !Object.prototype.hasOwnProperty.call(topics, topic)
+    (contact
+      ? typeof message !== "string" ||
+        !message.trim() ||
+        message.length > 1000 ||
+        /\p{Cc}/u.test(message.replace(/[\r\n\t]/g, ""))
+      : !validText(place) ||
+        typeof topic !== "string" ||
+        !Object.prototype.hasOwnProperty.call(topics, topic))
   ) {
     return Response.json({ error: "Invalid fields" }, { status: 400 });
   }
@@ -72,10 +79,12 @@ export async function POST(request: Request) {
       method: "POST",
       headers: {
         "Content-Type": "text/plain; charset=utf-8",
-        Title: "Taranak demo request",
+        Title: contact ? "Roxin contact message" : "Taranak demo request",
         Cache: "no",
       },
-      body: `درخواست دمو ترانک\nنام: ${name.trim()}\nخانهٔ بازی: ${place.trim()}\nشمارهٔ تماس: ${phone}\nموضوع: ${topics[topic as keyof typeof topics]}`,
+      body: contact
+        ? `پیام تماس با روکسین لبز\nنام: ${name.trim()}\nشمارهٔ تماس: ${phone}\nپیام:\n${(message as string).trim()}`
+        : `درخواست دمو ترانک\nنام: ${name.trim()}\nخانهٔ بازی: ${(place as string).trim()}\nشمارهٔ تماس: ${phone}\nموضوع: ${topics[topic as keyof typeof topics]}`,
       redirect: "error",
       signal: AbortSignal.timeout(10000),
     });

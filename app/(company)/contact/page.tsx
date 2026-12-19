@@ -1,4 +1,5 @@
 import { pageMetadata } from "../../seo";
+import DemoForm from "../../demo-form";
 
 export const metadata = pageMetadata(
   "/contact",
@@ -19,6 +20,7 @@ export default function ContactPage() {
           <p>ایمیل: <a className="r-text-link" href="mailto:hi@baranak.app" dir="ltr">hi@baranak.app</a></p>
           <p>{address}</p>
       </div>
+      <DemoForm variant="contact" />
     </main>
   );
 }

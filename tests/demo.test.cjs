@@ -18,6 +18,7 @@ before(() => {
 after(() => { if (output) rmSync(output, { recursive: true, force: true }); });
 
 const valid = { name: 'Test request', place: 'Test playhouse', phone: '۰۹۱۲۳۴۵۶۷۸۹', topic: 'reports' };
+const contact = { kind: 'contact', name: 'Contact test', phone: '+989123456789', message: '  پرسشی دربارهٔ محصولات\nخط دوم پیام  ' };
 function request(body = JSON.stringify(valid), headers = {}) {
   return new Request('https://www.roxinlabs.ir/api/demo', {
     method: 'POST', body,
@@ -54,6 +55,39 @@ test('accepts each supported topic and Persian, Arabic and ASCII phone digits', 
     }
   }
   assert.equal(publish.mock.callCount(), 20);
+});
+
+test('delivers contact messages to the same topic without requiring demo fields', async t => {
+  const publish = t.mock.method(global, 'fetch', async (url, options) => {
+    assert.equal(url, 'https://ntfy.sh/taranak');
+    assert.equal(options.headers.Title, 'Roxin contact message');
+    assert.equal(options.headers.Cache, 'no');
+    assert.equal(options.body, 'پیام تماس با روکسین لبز\nنام: Contact test\nشمارهٔ تماس: +989123456789\nپیام:\nپرسشی دربارهٔ محصولات\nخط دوم پیام');
+    return new Response('{}');
+  });
+  const response = await POST(request(JSON.stringify(contact)));
+  assert.equal(response.status, 200);
+  assert.deepEqual(await response.json(), { ok: true });
+  assert.equal(publish.mock.callCount(), 1);
+});
+
+test('rejects invalid contact fields and unknown request kinds without publishing', async t => {
+  const publish = t.mock.method(global, 'fetch', async () => { throw new Error('must not send'); });
+  for (const input of [
+    { ...contact, message: undefined }, { ...contact, message: 123 },
+    { ...contact, message: ' \n\t' }, { ...contact, message: 'x'.repeat(1001) },
+    { ...contact, message: 'bad\u0000message' }, { ...contact, message: 'bad\u0085message' },
+    { ...contact, name: ' ' }, { ...contact, name: 'Injected\nname' },
+    { ...contact, phone: '123' }, { ...contact, phone: '09123456789\n' },
+    { ...valid, kind: 'unknown' }, { ...valid, kind: null },
+    { name: contact.name, phone: contact.phone, message: contact.message },
+  ]) assert.equal((await POST(request(JSON.stringify(input)))).status, 400);
+  assert.equal(publish.mock.callCount(), 0);
+});
+
+test('accepts a maximum-length Persian contact message within the byte limit', async t => {
+  t.mock.method(global, 'fetch', async () => new Response('{}'));
+  assert.equal((await POST(request(JSON.stringify({ ...contact, message: 'پ'.repeat(1000) })))).status, 200);
 });
 
 test('rejects invalid input without contacting ntfy', async t => {
@@ -119,10 +153,12 @@ test('provider rejection, network failure and timeout never report success or re
       if (typeof outcome === 'number') return new Response('private upstream detail', { status: outcome });
       throw outcome;
     });
-    const response = await POST(request());
-    assert.equal(response.status, 502);
-    assert.deepEqual(await response.json(), { error: 'Delivery not confirmed' });
-    assert.equal(publish.mock.callCount(), 1);
+    for (const input of [valid, contact]) {
+      const response = await POST(request(JSON.stringify(input)));
+      assert.equal(response.status, 502);
+      assert.deepEqual(await response.json(), { error: 'Delivery not confirmed' });
+    }
+    assert.equal(publish.mock.callCount(), 2);
     publish.mock.restore();
   }
 });

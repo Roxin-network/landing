@@ -67,20 +67,41 @@ test('GA production gating, initialization, navigation ownership and confirmed l
       React.useState = () => [false, () => {}];
       const DemoForm = require('./demo-form.js').default;
       global.FormData = class { get(field) { return 'private-' + field; } };
+      const { renderToStaticMarkup } = require('react-dom/server');
+      for (const variant of ['demo', 'contact']) {
+        const markup = renderToStaticMarkup(DemoForm({ variant }));
+        for (const field of ['name', 'phone']) assert.ok(markup.includes('name="' + field + '"'));
+        assert.equal(markup.includes('name="message"'), variant === 'contact');
+        for (const field of ['place', 'topic']) assert.equal(markup.includes('name="' + field + '"'), variant === 'demo');
+        if (variant === 'contact') assert.match(markup, /<textarea[^>]*required=""[^>]*maxLength="1000"/);
+      }
       (async () => {
-        for (const outcome of [200, 400, 502, new Error('offline')]) {
-          const events = [];
-          window.gtag = (...args) => events.push(args);
-          global.fetch = async () => {
-            if (outcome instanceof Error) throw outcome;
-            return { ok: outcome === 200 };
-          };
-          let resets = 0;
-          await DemoForm().props.onSubmit({
-            preventDefault() {}, currentTarget: { reset() { resets++; } },
-          });
-          assert.deepEqual(events, outcome === 200 ? [['event', 'generate_lead']] : []);
-          assert.equal(resets, outcome === 200 ? 1 : 0);
+        for (const variant of ['demo', 'contact']) {
+          for (const outcome of [200, 400, 502, new Error('offline')]) {
+            const events = [];
+            const statuses = [];
+            React.useState = initial => [initial, value => statuses.push(value)];
+            window.gtag = (...args) => events.push(args);
+            let submission;
+            global.fetch = async (url, options) => {
+              submission = { url, payload: JSON.parse(options.body) };
+              if (outcome instanceof Error) throw outcome;
+              return { ok: outcome === 200 };
+            };
+            let resets = 0;
+            await DemoForm({ variant }).props.onSubmit({
+              preventDefault() {}, currentTarget: { reset() { resets++; } },
+            });
+            assert.equal(submission.url, '/api/demo');
+            assert.deepEqual(submission.payload, variant === 'contact'
+              ? { name: 'private-name', phone: 'private-phone', kind: 'contact', message: 'private-message' }
+              : { name: 'private-name', phone: 'private-phone', place: 'private-place', topic: 'private-topic' });
+            assert.deepEqual(events, outcome === 200 && variant === 'demo' ? [['event', 'generate_lead']] : []);
+            assert.equal(resets, outcome === 200 ? 1 : 0);
+            assert.ok(statuses.includes(outcome === 200
+              ? (variant === 'contact' ? 'پیام شما ارسال شد.' : 'درخواست مشاوره ارسال شد.')
+              : 'ارسال درخواست تأیید نشد. اطلاعات شما حفظ شده است؛ لطفاً دوباره تلاش کنید.'));
+          }
         }
       })().catch(error => { console.error(error); process.exitCode = 1; });
     `;

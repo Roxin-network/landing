@@ -3,7 +3,10 @@
 import { useRef, useState, type FormEvent } from "react";
 import { trackDemoRequest } from "./analytics";
 
-export default function DemoForm() {
+export default function DemoForm({
+  variant = "demo",
+}: { variant?: "demo" | "contact" } = {}) {
+  const contact = variant === "contact";
   const sending = useRef(false);
   const [pending, setPending] = useState(false);
   const [status, setStatus] = useState("");
@@ -16,9 +19,10 @@ export default function DemoForm() {
     const data = new FormData(form);
     const payload = {
       name: data.get("name"),
-      place: data.get("place"),
       phone: data.get("phone"),
-      topic: data.get("topic"),
+      ...(contact
+        ? { kind: "contact", message: data.get("message") }
+        : { place: data.get("place"), topic: data.get("topic") }),
     };
     sending.current = true;
     setPending(true);
@@ -33,8 +37,8 @@ export default function DemoForm() {
       });
       if (!response.ok) throw new Error("Request not confirmed");
       form.reset();
-      setStatus("درخواست مشاوره ارسال شد.");
-      trackDemoRequest();
+      setStatus(contact ? "پیام شما ارسال شد." : "درخواست مشاوره ارسال شد.");
+      if (!contact) trackDemoRequest();
     } catch {
       setStatus(
         "ارسال درخواست تأیید نشد. اطلاعات شما حفظ شده است؛ لطفاً دوباره تلاش کنید.",
@@ -47,7 +51,7 @@ export default function DemoForm() {
 
   return (
     <form
-      className="demo-form"
+      className={contact ? "demo-form r-info-card r-contact-form" : "demo-form"}
       method="post"
       action="/api/demo"
       onSubmit={handleSubmit}
@@ -67,16 +71,18 @@ export default function DemoForm() {
             disabled={pending}
           />
         </label>
-        <label className="form-field">
-          <span>نام خانهٔ بازی</span>
-          <input
-            name="place"
-            autoComplete="organization"
-            required
-            maxLength={100}
-            disabled={pending}
-          />
-        </label>
+        {!contact && (
+          <label className="form-field">
+            <span>نام خانهٔ بازی</span>
+            <input
+              name="place"
+              autoComplete="organization"
+              required
+              maxLength={100}
+              disabled={pending}
+            />
+          </label>
+        )}
         <label className="form-field">
           <span>شمارهٔ تماس</span>
           <input
@@ -90,23 +96,36 @@ export default function DemoForm() {
             pattern="\+?[۰-۹٠-٩0-9]{7,22}"
           />
         </label>
-        <label className="form-field">
-          <span>موضوع مشاوره (اختیاری)</span>
-          <select name="topic" defaultValue="" disabled={pending}>
-            <option value="">انتخاب کنید</option>
-            <option value="reception">پذیرش و فروشگاه</option>
-            <option value="reports">داشبورد و گزارش‌ها</option>
-            <option value="team">مدیریت تیم</option>
-            <option value="programs">برنامه‌ها و بارانک</option>
-          </select>
-        </label>
+        {contact ? (
+          <label className="form-field r-contact-message">
+            <span>پیام شما</span>
+            <textarea
+              name="message"
+              required
+              maxLength={1000}
+              rows={5}
+              disabled={pending}
+            />
+          </label>
+        ) : (
+          <label className="form-field">
+            <span>موضوع مشاوره (اختیاری)</span>
+            <select name="topic" defaultValue="" disabled={pending}>
+              <option value="">انتخاب کنید</option>
+              <option value="reception">پذیرش و فروشگاه</option>
+              <option value="reports">داشبورد و گزارش‌ها</option>
+              <option value="team">مدیریت تیم</option>
+              <option value="programs">برنامه‌ها و بارانک</option>
+            </select>
+          </label>
+        )}
       </div>
       <button
-        className="button button-primary"
+        className={contact ? "r-button r-primary" : "button button-primary"}
         type="submit"
         disabled={pending}
       >
-        درخواست مشاوره
+        {contact ? "ارسال پیام" : "درخواست مشاوره"}
       </button>
       <p className="form-status" role="status">
         {status}
