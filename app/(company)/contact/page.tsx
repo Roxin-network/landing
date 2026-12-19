@@ -6,6 +6,8 @@ export const metadata = pageMetadata(
   "راه‌های تماس با روکسین لبز، سازندهٔ بارانک و ترانک.",
 );
 
+const address = "مازندران، فریدونکنار، دهفري، آستانه سـرا، کوچه شهيد سـليماني، کوچه حافظ، پلاک 5";
+
 export default function ContactPage() {
   return (
     <main className="r-shell r-inner-page" id="main">
@@ -15,8 +17,8 @@ export default function ContactPage() {
       <div className="r-info-card">
           <p>تلفن: <span dir="ltr">+989119077338</span></p>
           <p>ایمیل: <a className="r-text-link" href="mailto:hi@baranak.app" dir="ltr">hi@baranak.app</a></p>
-          <p>مازندران، رویان، روبه‌روی سیاهرود، طبقه فوقانی کافه اکسپلور</p>
-          <a className="r-text-link" href="https://www.google.com/maps/dir/?api=1&destination=36.569094%2C51.938897">مشاهده روی نقشه</a>
+          <p>{address}</p>
+          <a className="r-text-link" href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(address)}`}>مشاهده روی نقشه</a>
       </div>
     </main>
   );

@@ -37,22 +37,30 @@ export default function CompanyLayout({ children }: { children: ReactNode }) {
       {children}
       <footer className="r-footer">
         <div className="r-shell r-footer-grid">
-          <div>
-            <Link href="/" className="r-brand">
-              <img src="/media/roxin-mark.png" alt="" width="35" height="35" />
-              <span lang="en" dir="ltr">
-                Roxin Labs
-              </span>
-            </Link>
-            <p>تمامی حقوق محفوظ می‌باشد.</p>
-          </div>
-          <nav aria-label="پیوندهای پایین صفحه">
-            <div className="r-footer-products">
-              <Link href="/baranak">برای والدین</Link>
-              <Link href="/taranak">برای کسب و کار</Link>
-            </div>
+          <nav className="r-footer-group" aria-labelledby="footer-quick-links">
+            <h2 id="footer-quick-links">دسترسی سریع</h2>
+            <Link href="/about">دربارهٔ ما</Link>
             <Link href="/contact">تماس با ما</Link>
           </nav>
+          <nav className="r-footer-group" aria-labelledby="footer-site-guide">
+            <h2 id="footer-site-guide">راهنمای سایت</h2>
+            <Link href="/baranak">برای والدین</Link>
+            <Link href="/taranak">برای کسب و کار</Link>
+          </nav>
+          <section className="r-footer-group" aria-labelledby="footer-contact">
+            <h2 id="footer-contact">ارتباط با ما</h2>
+            <span dir="ltr">+989119077338</span>
+            <a href="mailto:hi@baranak.app" dir="ltr">hi@baranak.app</a>
+          </section>
+        </div>
+        <div className="r-shell r-footer-bottom">
+          <Link href="/" className="r-brand">
+            <img src="/media/roxin-mark.png" alt="" width="35" height="35" />
+            <span lang="en" dir="ltr">
+              Roxin Labs
+            </span>
+          </Link>
+          <p>تمامی حقوق محفوظ می‌باشد.</p>
         </div>
       </footer>
     </div>
