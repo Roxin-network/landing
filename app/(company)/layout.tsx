@@ -44,8 +44,8 @@ export default function CompanyLayout({ children }: { children: ReactNode }) {
           </nav>
           <nav className="r-footer-group" aria-labelledby="footer-site-guide">
             <h2 id="footer-site-guide">راهنمای سایت</h2>
-            <Link href="/baranak">برای والدین</Link>
-            <Link href="/taranak">برای کسب و کار</Link>
+            <Link href="/baranak">بارانک، برای والدین</Link>
+            <Link href="/taranak">ترانک، برای کسب و کار</Link>
           </nav>
           <section className="r-footer-group" aria-labelledby="footer-contact">
             <h2 id="footer-contact">ارتباط با ما</h2>
