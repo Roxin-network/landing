@@ -80,7 +80,13 @@ test('GA production gating, initialization, navigation ownership and confirmed l
           for (const outcome of [200, 400, 502, new Error('offline')]) {
             const events = [];
             const statuses = [];
-            React.useState = initial => [initial, value => statuses.push(value)];
+            const state = [];
+            let stateIndex = 0;
+            React.useState = initial => {
+              const index = stateIndex++;
+              if (!(index in state)) state[index] = initial;
+              return [state[index], value => { state[index] = value; statuses.push(value); }];
+            };
             window.gtag = (...args) => events.push(args);
             let submission;
             global.fetch = async (url, options) => {
@@ -98,6 +104,13 @@ test('GA production gating, initialization, navigation ownership and confirmed l
               : { name: 'private-name', phone: 'private-phone', place: 'private-place', topic: 'private-topic' });
             assert.deepEqual(events, outcome === 200 && variant === 'demo' ? [['event', 'generate_lead']] : []);
             assert.equal(resets, outcome === 200 ? 1 : 0);
+            stateIndex = 0;
+            const rendered = renderToStaticMarkup(DemoForm({ variant }));
+            assert.equal(rendered.includes('data-success="true"'), outcome === 200);
+            stateIndex = 0;
+            DemoForm({ variant }).props.onChange();
+            stateIndex = 0;
+            assert.ok(!renderToStaticMarkup(DemoForm({ variant })).includes('data-success'));
             assert.ok(statuses.includes(outcome === 200
               ? (variant === 'contact' ? 'پیام شما ارسال شد.' : 'درخواست مشاوره ارسال شد.')
               : 'ارسال درخواست تأیید نشد. اطلاعات شما حفظ شده است؛ لطفاً دوباره تلاش کنید.'));

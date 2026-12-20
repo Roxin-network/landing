@@ -10,6 +10,7 @@ export default function DemoForm({
   const sending = useRef(false);
   const [pending, setPending] = useState(false);
   const [status, setStatus] = useState("");
+  const [success, setSuccess] = useState(false);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -26,6 +27,7 @@ export default function DemoForm({
     };
     sending.current = true;
     setPending(true);
+    setSuccess(false);
     setStatus("در حال ارسال درخواست…");
 
     try {
@@ -37,6 +39,7 @@ export default function DemoForm({
       });
       if (!response.ok) throw new Error("Request not confirmed");
       form.reset();
+      setSuccess(true);
       setStatus(contact ? "پیام شما ارسال شد." : "درخواست مشاوره ارسال شد.");
       if (!contact) trackDemoRequest();
     } catch {
@@ -56,7 +59,10 @@ export default function DemoForm({
       action="/api/demo"
       onSubmit={handleSubmit}
       onChange={() => {
-        if (!sending.current) setStatus("");
+        if (!sending.current) {
+          setStatus("");
+          setSuccess(false);
+        }
       }}
       aria-busy={pending}
     >
@@ -127,7 +133,7 @@ export default function DemoForm({
       >
         {contact ? "ارسال پیام" : "درخواست مشاوره"}
       </button>
-      <p className="form-status" role="status">
+      <p className="form-status" role="status" data-success={success || undefined}>
         {status}
       </p>
     </form>

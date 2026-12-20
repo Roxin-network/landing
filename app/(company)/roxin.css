@@ -7,6 +7,8 @@
   --r-muted: #435077;
   --r-line: #d8dcef;
   --r-white: #fff;
+  --r-success: #21613d;
+  --r-success-tint: #edf7f0;
   display: flex;
   flex-direction: column;
   min-height: 100vh;
@@ -486,6 +488,10 @@
 }
 .r-contact-form .form-status:not(:empty) {
   background: var(--r-tint);
+}
+.r-contact-form .form-status[data-success] {
+  color: var(--r-success);
+  background: var(--r-success-tint);
 }
 .r-inner-page > .r-section {
   padding-block: 28px 0;
