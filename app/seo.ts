@@ -33,6 +33,7 @@ export const indexablePaths = [
   "/baranak",
   ...Object.values(baranakServices).map((service) => service.href),
   "/taranak",
+  "/pricing",
   ...Object.values(taranakFeatures).map((feature) => feature.href),
   "/about",
   "/contact",

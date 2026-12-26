@@ -2,7 +2,7 @@ import { pathToFileURL } from 'node:url';
 
 const canonicalOrigin = 'https://www.roxinlabs.ir';
 const paths = [
-  '/', '/baranak', '/taranak',
+  '/', '/baranak', '/taranak', '/pricing',
   '/baranak/playhouses', '/baranak/workshops', '/baranak/games', '/baranak/growth',
   '/taranak/admission', '/taranak/accounting', '/taranak/online-sales',
 ];

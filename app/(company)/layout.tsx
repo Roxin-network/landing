@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import "./roxin.css";
+import "./pricing/pricing.css";
 
 const navigation = [
   ["/about", "دربارهٔ ما"],

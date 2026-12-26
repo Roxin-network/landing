@@ -3,6 +3,7 @@ const assert = require('node:assert/strict');
 const { createServer } = require('node:http');
 
 const servicePaths = [
+  '/pricing',
   '/baranak/playhouses', '/baranak/workshops', '/baranak/games', '/baranak/growth',
   '/taranak/admission', '/taranak/accounting', '/taranak/online-sales',
 ];

@@ -1,0 +1,334 @@
+.roxin-site .r-checkout-page {
+  padding-block-start: 40px;
+  line-height: 1.75;
+}
+.roxin-site .r-checkout-page :is(h1, h2, h3) {
+  letter-spacing: 0;
+  font-weight: 600;
+  line-height: 1.4;
+  margin: 0;
+}
+.r-checkout-heading {
+  margin-block-end: 24px;
+}
+.r-checkout-heading h1 {
+  font-size: clamp(1.75rem, 3.8vw, 2.75rem);
+}
+.r-checkout-page h2 {
+  font-size: 1.25rem;
+}
+.r-checkout-page h3 {
+  font-size: 1rem;
+}
+.r-checkout-page a:not(.r-checkout-mobile-total, .r-checkout-guide-pill) {
+  color: var(--r-ink);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.r-checkout-page p {
+  margin-block: 4px 8px;
+}
+.r-checkout-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(280px, 1fr);
+  align-items: start;
+  gap: 24px;
+}
+.r-checkout-options {
+  display: grid;
+  gap: 24px;
+}
+.r-checkout-card,
+.r-checkout-receipt,
+.r-checkout-dialog {
+  border: 1px solid var(--r-line);
+  border-radius: 16px;
+  padding: 16px;
+  background: var(--r-white);
+}
+.r-checkout-options article + article {
+  margin-block-start: 8px;
+}
+.r-checkout-card-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+.r-checkout-card-head p {
+  margin-block-end: 0;
+}
+.r-checkout-baranak-heading {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+}
+.r-checkout-guide-pill {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 44px;
+  padding-inline: 8px;
+  color: var(--r-ink);
+  border: 1px solid var(--r-line);
+  border-radius: 999px;
+  font-size: .8125rem;
+  white-space: nowrap;
+}
+.r-checkout-guide-pill:hover {
+  background: var(--r-tint);
+}
+.r-checkout-fee {
+  font-size: .8125rem;
+}
+.r-checkout-switch {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-block-size: 44px;
+  font-size: .875rem;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.r-checkout-page input[type="radio"] {
+  accent-color: var(--r-accent);
+  margin: 0;
+}
+.r-checkout-switch input {
+  appearance: none;
+  inline-size: 36px;
+  block-size: 20px;
+  margin: 0;
+  position: relative;
+  border: 1px solid var(--r-muted);
+  border-radius: 12px;
+  background: var(--r-white);
+  cursor: pointer;
+}
+.r-checkout-switch input::after {
+  content: "";
+  position: absolute;
+  inset-block-start: 3px;
+  inset-inline-start: 3px;
+  inline-size: 12px;
+  block-size: 12px;
+  border-radius: 50%;
+  background: var(--r-muted);
+}
+.r-checkout-switch input:checked {
+  border-color: var(--r-accent);
+  background: var(--r-accent);
+}
+.r-checkout-switch input:checked::after {
+  inset-inline-start: 19px;
+  background: var(--r-white);
+}
+.r-checkout-terms,
+.r-checkout-support {
+  display: grid;
+  gap: 8px;
+  min-inline-size: 0;
+  padding: 0;
+  margin: 12px 0 0;
+  border: 0;
+}
+.r-checkout-terms {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.r-checkout-terms label,
+.r-checkout-support label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-block-size: 44px;
+  padding: 8px;
+  border: 1px solid var(--r-line);
+  border-radius: 8px;
+  background: var(--r-white);
+  font-size: .875rem;
+  cursor: pointer;
+}
+.r-checkout-card[data-selected="true"],
+.r-checkout-page label[data-selected="true"] {
+  border-color: var(--r-accent);
+}
+.r-checkout-page label[data-selected="true"] {
+  background: var(--r-tint);
+}
+.r-checkout-terms strong,
+.r-checkout-support small,
+.r-checkout-receipt small {
+  display: block;
+}
+.r-checkout-terms strong {
+  white-space: nowrap;
+}
+.r-checkout-support label > span:last-child {
+  margin-inline-start: auto;
+  text-align: end;
+}
+.r-checkout-support label:has(input:disabled) {
+  color: var(--r-muted);
+  cursor: default;
+}
+.r-checkout-page summary {
+  min-block-size: 44px;
+  padding-block: 8px;
+  cursor: pointer;
+}
+.r-checkout-page details[open] > summary {
+  background: var(--r-tint);
+}
+.r-checkout-card details {
+  margin-block-start: 4px;
+}
+.r-checkout-features {
+  margin: 0 0 8px;
+}
+.r-checkout-features div,
+.r-checkout-faq details {
+  border-block-end: 1px solid var(--r-line);
+  padding-block: 8px;
+}
+.r-checkout-features dt {
+  font-weight: 600;
+}
+.r-checkout-features dd,
+.r-checkout-receipt dd {
+  margin: 0;
+}
+.r-checkout-features dd,
+.r-checkout-page small {
+  color: var(--r-muted);
+}
+.r-checkout-receipt {
+  position: sticky;
+  inset-block-start: 16px;
+  padding: 24px;
+  max-block-size: calc(100dvh - 32px);
+  overflow: auto;
+  font-variant-numeric: tabular-nums;
+}
+.r-checkout-receipt dl > div,
+.roxin-site .r-checkout-total,
+.r-checkout-mobile-total {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+.r-checkout-receipt dl > div {
+  border-block-end: 1px solid var(--r-line);
+  padding-block: 8px;
+}
+.r-checkout-receipt dd,
+.r-checkout-total strong {
+  white-space: nowrap;
+  text-align: end;
+}
+.roxin-site .r-checkout-total {
+  padding-block: 12px;
+  border-block-start: 1px dashed var(--r-muted);
+  color: var(--r-ink);
+}
+.r-checkout-total strong {
+  font-size: 1.125rem;
+}
+.r-checkout-receipt-note {
+  font-size: .875rem;
+}
+.r-checkout-receipt .r-button,
+.r-checkout-dialog form .r-button {
+  inline-size: 100%;
+}
+.r-checkout-page button:disabled {
+  cursor: not-allowed;
+  background: var(--r-tint);
+  color: var(--r-muted);
+  border-color: var(--r-line);
+}
+.r-checkout-mobile-total {
+  display: none;
+}
+.r-checkout-faq {
+  margin-block-start: 40px;
+  max-inline-size: 72ch;
+}
+.r-checkout-dialog {
+  inline-size: min(440px, calc(100% - 32px));
+  max-block-size: calc(100dvh - 32px);
+  margin: auto;
+  color: var(--r-ink);
+}
+.r-checkout-dialog::backdrop {
+  background: rgb(12 17 36 / .45);
+}
+.r-checkout-dialog form {
+  display: grid;
+  gap: 8px;
+}
+.r-checkout-dialog input {
+  min-block-size: 44px;
+  min-inline-size: 0;
+  padding-inline: 8px;
+  border: 1px solid var(--r-muted);
+  border-radius: 8px;
+  font: inherit;
+  text-align: end;
+}
+.r-checkout-close {
+  min-inline-size: 44px;
+  min-block-size: 44px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--r-ink);
+  font-size: 1.5rem;
+  cursor: pointer;
+}
+.roxin-site #pricing-submit-error {
+  color: #962626;
+}
+.r-checkout-page :focus-visible {
+  outline: 2px solid var(--r-accent);
+  outline-offset: 2px;
+}
+.r-checkout-sr {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+@media (max-width: 1000px) {
+  .r-checkout-terms {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 720px) {
+  .roxin-site .r-checkout-page {
+    padding-block-start: 24px;
+  }
+  .r-checkout-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .r-checkout-receipt {
+    position: static;
+    max-block-size: none;
+    scroll-margin-block-start: 64px;
+  }
+  .r-checkout-mobile-total {
+    display: flex;
+    position: sticky;
+    inset-block-start: 0;
+    z-index: 2;
+    margin-block-end: 16px;
+    padding: 8px 12px;
+    border: 1px solid var(--r-line);
+    border-radius: 8px;
+    background: var(--r-white);
+    min-block-size: 44px;
+    font-variant-numeric: tabular-nums;
+  }
+}

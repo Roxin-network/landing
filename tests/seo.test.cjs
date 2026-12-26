@@ -14,6 +14,7 @@ test('Taranak server content, production discovery and preview indexing safeguar
     execFileSync(process.execPath, [
       require.resolve('typescript/bin/tsc'),
       'app/seo.ts', 'app/sitemap.ts', 'app/robots.ts', 'app/taranak/page.tsx',
+      'app/(company)/pricing/page.tsx',
       ...taranakRoutes.map(route => `app/taranak/${route}/page.tsx`),
       '--outDir', output, '--module', 'commonjs', '--target', 'es2020',
       '--jsx', 'react-jsx', '--esModuleInterop', '--skipLibCheck',
@@ -47,21 +48,22 @@ test('Taranak server content, production discovery and preview indexing safeguar
       for (const [, answer] of faq.matchAll(/<details\\b[^>]*>.*?<\\/summary>(.*?)<\\/details>/gs)) {
         assert.ok(answer.replace(/<[^>]*>/g, '').trim().length > 40, 'FAQ answer must be in server HTML');
       }
-      for (const text of ['اتصال اینترنت', 'اشتراک برای یک سال کامل از ۴۰٬۰۰۰٬۰۰۰ ریال', 'ثبت‌نام کنید']) {
+      for (const text of ['اتصال اینترنت', 'جمع هزینه را در صفحهٔ قیمت ترانک ببینید', 'ثبت‌نام کنید']) {
         assert.ok(faq.includes(text), 'missing buyer qualification: ' + text);
       }
       for (const text of ['عملیات و فروش', 'مشتریان و بسته‌ها', 'انبار و حسابداری', 'شیفت و پرسنل']) {
         assert.ok(html.includes(text), 'report detail must be in server HTML: ' + text);
       }
       const pricing = html.match(/<section\\b[^>]*id="pricing"[^>]*>(.*?)<\\/section>/s)[1];
-      for (const text of ['رایگان، برای همیشه', '۱ ماه رایگان', 'جذب مشتری و فروش آنلاین', 'صفر تومان', '۴۰٬۰۰۰٬۰۰۰ ریال', '۴٬۰۰۰٬۰۰۰ تومان', 'اشتراک', 'کاتالوگ']) {
+      for (const text of ['بدون هزینهٔ عضویت', '۱۰٪', '۱ ماه رایگان', 'جذب مشتری و فروش آنلاین', 'صفر تومان', 'اشتراک']) {
         assert.ok(pricing.includes(text), 'missing commercial boundary: ' + text);
       }
       assert.ok(!/<details\\b|\\bhidden(?:[\\s=>])/.test(pricing), 'pricing must be visible without interaction');
+      assert.ok(pricing.includes('href="/pricing"'), 'pricing summary must link to full pricing page');
       assert.ok(!/<main\\b[^>]*\\bhidden(?:[\\s=>])/.test(html));
       assert.ok(html.indexOf('id="pricing"') < html.indexOf('id="faq"'));
       const hero = html.match(/<section\\b[^>]*aria-labelledby="hero-title"[^>]*>(.*?)<\\/section>/s)[1];
-      for (const text of ['شروع ۱ ماه رایگان', 'مدیریت کسب‌وکار: ۱ ماه رایگان؛ ادامه با اشتراک', 'اشتراک سالانه از ۴۰٬۰۰۰٬۰۰۰ ریال', 'رایگان، برای همیشه']) {
+      for (const text of ['شروع ۱ ماه رایگان', 'مدیریت کسب‌وکار: ۱ ماه رایگان؛ ادامه با اشتراک', 'انتخاب ماژول و مشاهدهٔ هزینه', 'کارمزد هر فروش ۱۰٪']) {
         assert.ok(hero.includes(text), 'missing trial context: ' + text);
       }
       const shortcuts = html.match(/<nav class="mobile-shortcuts"[^>]*>(.*?)<\\/nav>/s)[1];
@@ -70,7 +72,7 @@ test('Taranak server content, production discovery and preview indexing safeguar
       const trial = html.match(/<section\\b[^>]*aria-labelledby="trial-start-title"[^>]*>(.*?)<\\/section>/s)[1];
       assert.ok(trial.includes('href="https://taranak.app"'));
       assert.ok(trial.includes('شروع ۱ ماه رایگان'));
-      assert.ok(trial.includes('اشتراک برای یک سال کامل از ۴۰٬۰۰۰٬۰۰۰ ریال'));
+      assert.ok(trial.includes('href="/pricing"'));
       assert.ok(!html.includes('۶ ماه رایگان'), 'outdated trial offer must not be rendered');
       assert.ok(html.indexOf('id="demo"') < html.indexOf('class="section trial-start"'));
       const ids = [...html.matchAll(/\\bid="([^"]+)"/g)].map(match => match[1]);
@@ -102,6 +104,57 @@ test('Taranak server content, production discovery and preview indexing safeguar
       const { taranakFeatures } = require('./taranak/features.js');
       const titles = new Set([taranak.metadata.title]);
       const descriptions = new Set([taranak.metadata.description]);
+      const pricingPage = require('./(company)/pricing/page.js');
+      const pricingHtml = renderToStaticMarkup(createElement(pricingPage.default));
+      assert.equal((pricingHtml.match(/<h1\\b/g) || []).length, 1);
+      assert.equal((pricingHtml.match(/<main\\b/g) || []).length, 1);
+      assert.ok(pricingHtml.includes('id="main"'), 'company skip link needs its main target');
+      assert.ok(indexablePaths.includes('/pricing'));
+      assert.equal(pricingPage.metadata.robots.index, enabled);
+      assert.equal(pricingPage.metadata.robots.follow, enabled);
+      if (siteOrigin) {
+        assert.equal(pricingPage.metadata.alternates.canonical, siteOrigin + '/pricing');
+      } else assert.equal(pricingPage.metadata.alternates, undefined);
+      assert.ok(!titles.has(pricingPage.metadata.title));
+      assert.ok(!descriptions.has(pricingPage.metadata.description));
+      titles.add(pricingPage.metadata.title);
+      descriptions.add(pricingPage.metadata.description);
+      for (const text of [
+        'با خرید هر ماژول، همهٔ امکانات همان ماژول را دریافت می‌کنید',
+        'عضویت رایگان', '۱۰٪ کارمزد هر فروش', 'همیشه در بسته', '۱ ماه رایگان', 'بدون پرداخت',
+        'رزرو جشن خصوصی', 'مشاهدهٔ عملیات مالی روزانه', 'ثبت برگشت کالا',
+      ]) assert.ok(pricingHtml.includes(text), 'missing public offer detail: ' + text);
+      assert.equal((pricingHtml.match(/<dt>/g) || []).length, 32, 'render all published feature rows, included Baranak, and default support');
+      assert.equal((pricingHtml.match(/name="term-/g) || []).length, 12);
+      const baranak = pricingHtml.match(/<section\\b[^>]*aria-labelledby="pricing-baranak-title"[^>]*>(.*?)<\\/section>/s)[1];
+      assert.ok(!baranak.includes('<input'), 'included Baranak is not a selectable option');
+      assert.match(baranak, /target="_blank"[^>]*rel="noopener noreferrer"[^>]*href="\\/taranak\\/online-sales"/);
+      for (const text of ['۵۵۰٬۰۰۰ تومان', '۴٬۴۰۰٬۰۰۰ تومان', '۲٬۴۰۰٬۰۰۰ تومان', '۵٬۴۵۰٬۰۰۰ تومان']) {
+        assert.ok(pricingHtml.includes(text), 'missing server-rendered module price: ' + text);
+      }
+      const support = pricingHtml.match(/<section\\b[^>]*aria-labelledby="pricing-support-title"[^>]*>(.*?)<\\/section>/s)[1];
+      const tiers = [...support.matchAll(/<label\\b[^>]*>(.*?)<\\/label>/gs)].map(([, tier]) => tier);
+      const expected = [
+        ['عادی', 'حداکثر ۱ هفتهٔ کاری', 'همیشه رایگان'],
+        ['طلایی', 'حداکثر ۳ روز کاری', '۵٬۰۰۰٬۰۰۰ تومان'],
+        ['VIP', 'حداکثر ۲۴ ساعت', '۱۰٬۰۰۰٬۰۰۰ تومان'],
+        ['CIP', 'حداکثر ۳ ساعت', 'قیمت هنوز اعلام نشده'],
+      ];
+      assert.equal(tiers.length, expected.length);
+      for (const [index, [channel, response, price]] of expected.entries()) {
+        assert.ok(tiers[index].includes('<bdi>' + channel + '</bdi>'));
+        assert.ok(tiers[index].includes('پاسخ: ' + response));
+        assert.ok(tiers[index].includes(price));
+        assert.equal(tiers[index].includes('disabled=""'), channel === 'CIP');
+      }
+      for (const target of ['/taranak', '/taranak/admission', '/taranak/accounting', '/taranak/online-sales', '#pricing-receipt']) {
+        assert.ok(pricingHtml.includes('href="' + target + '"'), 'missing pricing destination: ' + target);
+      }
+      const pricingFaq = pricingHtml.match(/<section\\b[^>]*aria-labelledby="pricing-faq-title"[^>]*>(.*?)<\\/section>/s)[1];
+      assert.equal((pricingFaq.match(/<details\\b/g) || []).length, 4);
+      for (const [, answer] of pricingFaq.matchAll(/<details\\b[^>]*>.*?<\\/summary>(.*?)<\\/details>/gs)) {
+        assert.ok(answer.replace(/<[^>]*>/g, '').trim().length > 40, 'pricing FAQ answer must be in server HTML');
+      }
       for (const route of ${JSON.stringify(taranakRoutes)}) {
         const path = '/taranak/' + route;
         const feature = Object.values(taranakFeatures).find(item => item.href === path);
@@ -134,7 +187,7 @@ test('Taranak server content, production discovery and preview indexing safeguar
         for (const sibling of Object.values(taranakFeatures).filter(item => item.href !== path)) {
           assert.ok(guideHtml.includes('href="' + sibling.href + '"'), 'missing sibling link');
         }
-        for (const target of ['/taranak', '/taranak#pricing', '/taranak#demo', 'https://taranak.app']) {
+        for (const target of ['/taranak', '/pricing', '/taranak#demo', 'https://taranak.app']) {
           assert.ok(guideHtml.includes('href="' + target + '"'), 'missing guide destination: ' + target);
         }
         const guideIds = [...guideHtml.matchAll(/\\bid="([^"]+)"/g)].map(match => match[1]);
@@ -147,7 +200,7 @@ test('Taranak server content, production discovery and preview indexing safeguar
           assert.ok(answer.replace(/<[^>]*>/g, '').trim().length > 40, 'guide FAQ answer must be in server HTML');
         }
         const offer = guideHtml.match(/<section\\b[^>]*aria-labelledby="guide-offer-title"[^>]*>(.*?)<\\/section>/s)[1];
-        for (const text of ['برای همیشه رایگان', '۱ ماه', '۴۰٬۰۰۰٬۰۰۰ ریال', '۴٬۰۰۰٬۰۰۰ تومان', 'یک سال کامل', 'اشتراک']) {
+        for (const text of ['عضویت و انتشار در بارانک رایگان است', '۱۰٪', '۱ ماه', 'اشتراک', 'href="/pricing"']) {
           assert.ok(offer.includes(text), 'missing guide commercial boundary: ' + text);
         }
         assert.ok(!/<details\\b|\\bhidden(?:[\\s=>])/.test(offer), 'guide pricing must be visible');
