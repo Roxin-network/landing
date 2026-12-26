@@ -527,9 +527,9 @@
 .r-checkout-receipt dl {
   margin-block: 8px;
 }
-.r-checkout-receipt small {
+.r-checkout-receipt dd {
+  color: var(--r-muted);
   font-size: .8125rem;
-  white-space: nowrap;
 }
 .r-checkout-receipt dl > div,
 .roxin-site .r-checkout-total,

@@ -305,13 +305,8 @@ export function Checkout() {
           <dl>
             {receipt.items.map((item) => (
               <div key={item.id}>
-                <dt>
-                  <bdi>{item.title}</bdi>
-                  {item.id !== "baranak" && (item.id !== selection.support || item.price > 0) && (
-                    <>{" "}<small>· {item.period}</small></>
-                  )}
-                </dt>
-                <dd>{item.id === "baranak" ? "عضویت رایگان" : item.price ? toman(item.price) : "رایگان"}</dd>
+                <dt><bdi>{item.title}</bdi></dt>
+                <dd>{item.id === "baranak" ? "عضویت رایگان" : item.period}</dd>
               </div>
             ))}
           </dl>
@@ -320,7 +315,7 @@ export function Checkout() {
             <RollingTotal amount={receipt.totalIrr} />
           </p>
           {receipt.needsCore && <p role="status">مدت ماژول اصلی را افزایش دهید.</p>}
-          <button ref={opener} type="button" className="r-button r-secondary" disabled={!canRegister} onClick={open}>درخواست تماس</button>
+          <button ref={opener} type="button" className="r-button r-primary" disabled={!canRegister} onClick={open}>درخواست تماس</button>
           <p className="r-checkout-receipt-note">بدون پرداخت</p>
         </aside>
       </div>

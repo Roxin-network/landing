@@ -152,7 +152,8 @@ test('Taranak server content, production discovery and preview indexing safeguar
       assert.ok(pricingHtml.includes('برای انتخاب مدت، ابتدا مدیریت خانهٔ بازی را به بسته اضافه کنید'));
       const receipt = pricingHtml.match(/<aside\\b[^>]*id="pricing-receipt"[^>]*>(.*?)<\\/aside>/s)[1];
       assert.match(receipt, /<dt><bdi>انتشار در بارانک<\\/bdi><\\/dt><dd>عضویت رایگان<\\/dd>/);
-      assert.match(receipt, /<dt><bdi>پشتیبانی عادی<\\/bdi><\\/dt><dd>رایگان<\\/dd>/);
+      assert.match(receipt, /<dt><bdi>پشتیبانی عادی<\\/bdi><\\/dt><dd>همیشه رایگان<\\/dd>/);
+      assert.match(receipt, /<button[^>]+class="r-button r-primary"[^>]*>درخواست تماس<\\/button>/);
       assert.match(receipt, /class="r-checkout-total" aria-live="polite" aria-atomic="true">.*?<span class="r-checkout-sr">۰ تومان<\\/span><span aria-hidden="true">/);
       assert.match(pricingHtml, /class="r-checkout-mobile-total" href="#pricing-receipt">.*?<span class="r-checkout-sr">۰ تومان<\\/span><span aria-hidden="true">/);
       const baranak = pricingHtml.match(/<section\\b[^>]*aria-labelledby="pricing-baranak-title"[^>]*>(.*?)<\\/section>/s)[1];
