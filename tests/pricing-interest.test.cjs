@@ -18,7 +18,7 @@ before(() => {
 after(() => { if (output) rmSync(output, { recursive: true, force: true }); });
 
 const selection = { modules: { core: 6, accounting: 3, hr: 1 }, support: 'gold' };
-const input = { selection, phone: '۰۹۱۲۳۴۵۶۷۸۹', totalIrr: 79_200_000 };
+const input = { selection, phone: '۰۹۱۲۳۴۵۶۷۸۹', totalIrr: 70_440_000 };
 const freeSelection = { modules: { core: 1, accounting: 1, hr: 1 }, support: 'standard' };
 
 function request(body = JSON.stringify(input), headers = {}) {
@@ -45,15 +45,22 @@ function useDestination(t, overrides = {}) {
   }
 }
 
-test('quotes the published prices, including the payroll discount and the three free first-month offers', () => {
+test('applies the 30% discount to all paid module terms and preserves free terms and support prices', () => {
   assert.deepEqual(catalog.terms, [1, 3, 6, 12]);
-  assert.deepEqual(catalog.modules.map(({ prices }) => prices && Object.values(prices)), [
+  assert.equal(catalog.moduleDiscountLabel, '۳۰٪');
+  assert.deepEqual(catalog.modules.map(({ originalPrices }) => Object.values(originalPrices)), [
     [0, 11_500_000, 22_000_000, 44_000_000],
     [0, 7_200_000, 13_500_000, 24_000_000],
     [0, 14_000_000, 28_000_000, 54_500_000],
+    [30_000_000, 80_000_000, 140_000_000, 250_000_000],
+  ]);
+  assert.deepEqual(catalog.modules.map((module) => catalog.terms.map((term) => catalog.modulePrice(module, term))), [
+    [0, 8_050_000, 15_400_000, 30_800_000],
+    [0, 5_040_000, 9_450_000, 16_800_000],
+    [0, 9_800_000, 19_600_000, 38_150_000],
     [21_000_000, 56_000_000, 98_000_000, 175_000_000],
   ]);
-  assert.deepEqual(catalog.support.map(({ price }) => price), [0, 50_000_000, 100_000_000, null]);
+  assert.deepEqual(catalog.support.map(({ price }) => price), [0, 50_000_000, 100_000_000]);
   assert.equal(catalog.quote(selection).totalIrr, input.totalIrr);
   assert.equal(catalog.quote({ modules: {}, support: 'standard' }).totalIrr, 0);
   const trial = catalog.quote(freeSelection);
@@ -122,10 +129,10 @@ test('publishes the canonical package and phone with a server-only credential', 
     assert.equal(options.headers.Authorization, 'Bearer test-only');
     assert.equal(options.redirect, 'error');
     assert.ok(options.signal instanceof AbortSignal);
-    for (const text of ['09123456789', 'مدیریت خانهٔ بازی (۶ ماه): ۲٬۲۰۰٬۰۰۰ تومان',
-      'حسابداری (۳ ماه): ۷۲۰٬۰۰۰ تومان', 'امور پرسنلی (۱ ماه): ۰ تومان',
+    for (const text of ['09123456789', 'مدیریت خانهٔ بازی (۶ ماه): ۱٬۵۴۰٬۰۰۰ تومان',
+      'حسابداری (۳ ماه): ۵۰۴٬۰۰۰ تومان', 'امور پرسنلی (۱ ماه): ۰ تومان',
       'پشتیبانی طلایی (یک سال): ۵٬۰۰۰٬۰۰۰ تومان', 'انتشار در بارانک (بدون هزینهٔ عضویت): ۰ تومان',
-      'زمان پاسخ پشتیبانی: حداکثر ۳ روز کاری', 'جمع بسته: ۷٬۹۲۰٬۰۰۰ تومان', '۱۰٪ کارمزد']) {
+      'جزئیات پشتیبانی: رفع مشکل حداکثر تا ۱۲ ساعت پس از ثبت تیکت', 'جمع بسته: ۷٬۰۴۴٬۰۰۰ تومان', '۱۰٪ کارمزد']) {
       assert.ok(options.body.includes(text), text);
     }
     assert.ok(!options.body.includes('ignored'));
@@ -141,7 +148,8 @@ test('accepts the free package and always includes Baranak, even if a stale clie
   useDestination(t);
   const publish = t.mock.method(global, 'fetch', async (_url, { body }) => {
     assert.match(body, /انتشار در بارانک/);
-    assert.match(body, /پشتیبانی عادی/);
+    assert.match(body, /پشتیبانی عادی \(رایگان\): ۰ تومان/);
+    assert.match(body, /جزئیات پشتیبانی: چت‌بات هوش مصنوعی و رفع خطاهای نرم‌افزار/);
     assert.match(body, /جمع بسته: ۰ تومان/);
     return new Response('{}');
   });
@@ -149,6 +157,19 @@ test('accepts the free package and always includes Baranak, even if a stale clie
     ...input, totalIrr: 0, selection: { modules: {}, support: 'standard', baranak: false },
   })));
   assert.equal(result.status, 200);
+  assert.equal(publish.mock.callCount(), 1);
+});
+
+test('quotes VIP annually and describes its SLA as initial response only', async t => {
+  useDestination(t);
+  const publish = t.mock.method(global, 'fetch', async (_url, { body }) => {
+    assert.match(body, /پشتیبانی VIP \(یک سال\): ۱۰٬۰۰۰٬۰۰۰ تومان/);
+    assert.match(body, /پاسخ اولیه حداکثر تا ۱ ساعت است\. زمان رفع مشکل تضمین نمی‌شود/);
+    assert.match(body, /جمع بسته: ۱۰٬۰۰۰٬۰۰۰ تومان/);
+    return new Response('{}');
+  });
+  const vip = { ...input, totalIrr: 100_000_000, selection: { modules: {}, support: 'vip' } };
+  assert.equal((await POST(request(JSON.stringify(vip)))).status, 200);
   assert.equal(publish.mock.callCount(), 1);
 });
 
@@ -168,17 +189,17 @@ test('sends the three free one-month modules at no charge', async t => {
   assert.equal(publish.mock.callCount(), 1);
 });
 
-test('includes payroll at its discounted price and rejects stale totals based on list price', async t => {
+test('does not discount payroll twice and rejects totals from before the discount was extended', async t => {
   useDestination(t);
   const publish = t.mock.method(global, 'fetch', async (_url, { body }) => {
     assert.match(body, /حقوق و دستمزد \(۳ ماه\): ۵٬۶۰۰٬۰۰۰ تومان/);
-    assert.match(body, /جمع بسته: ۶٬۷۵۰٬۰۰۰ تومان/);
+    assert.match(body, /جمع بسته: ۶٬۴۰۵٬۰۰۰ تومان/);
     return new Response('{}');
   });
   const payroll = { ...input, selection: { modules: { core: 3, payroll: 3 }, support: 'standard' } };
-  assert.equal((await POST(request(JSON.stringify({ ...payroll, totalIrr: 91_500_000 })))).status, 409);
+  assert.equal((await POST(request(JSON.stringify({ ...payroll, totalIrr: 67_500_000 })))).status, 409);
   assert.equal(publish.mock.callCount(), 0);
-  assert.equal((await POST(request(JSON.stringify({ ...payroll, totalIrr: 67_500_000 })))).status, 200);
+  assert.equal((await POST(request(JSON.stringify({ ...payroll, totalIrr: 64_050_000 })))).status, 200);
   assert.equal(publish.mock.callCount(), 1);
 });
 

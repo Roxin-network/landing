@@ -61,7 +61,7 @@ export async function POST(request: Request) {
       body: [
         `شمارهٔ تماس: ${phone}`,
         ...receipt.items.map((item) => `${item.title} (${item.period}): ${toman(item.price)}`),
-        `زمان پاسخ پشتیبانی: ${receipt.supportResponse}`,
+        `جزئیات پشتیبانی: ${receipt.supportDetails}`,
         `جمع بسته: ${toman(receipt.totalIrr)}`,
         "بارانک: ۱۰٪ کارمزد هر فروش، خارج از جمع بسته",
       ].join("\n"),

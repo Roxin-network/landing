@@ -147,12 +147,11 @@ test('Taranak server content, production discovery and preview indexing safeguar
         'every main-module duration is clickable before the module is added');
       assert.ok(durationStops.every(stop => stop.includes('aria-pressed="false"')));
       assert.ok(durationSliders.some(slider => slider.includes('name="term-payroll"')));
-      assert.ok(!pricingHtml.includes('قیمت‌ها با ۳۰٪ تخفیف'));
-      assert.match(pricingHtml, /<del>[^]*?۲۵٬۰۰۰٬۰۰۰<\\/bdi>[^]*?<\\/del><strong>[^]*?۱۷٬۵۰۰٬۰۰۰<\\/bdi>/);
+      assert.ok(pricingHtml.includes('۳۰٪ تخفیف برای همهٔ اشتراک‌های پولی ماژول‌ها'));
       assert.ok(pricingHtml.includes('برای انتخاب مدت، ابتدا مدیریت خانهٔ بازی را به بسته اضافه کنید'));
       const receipt = pricingHtml.match(/<aside\\b[^>]*id="pricing-receipt"[^>]*>(.*?)<\\/aside>/s)[1];
       assert.match(receipt, /<dt><bdi>انتشار در بارانک<\\/bdi><\\/dt><dd>عضویت رایگان<\\/dd>/);
-      assert.match(receipt, /<dt><bdi>پشتیبانی عادی<\\/bdi><\\/dt><dd>همیشه رایگان<\\/dd>/);
+      assert.match(receipt, /<dt><bdi>پشتیبانی عادی<\\/bdi><\\/dt><dd>رایگان<\\/dd>/);
       assert.match(receipt, /<button[^>]+class="r-button r-primary"[^>]*>درخواست تماس<\\/button>/);
       assert.match(receipt, /class="r-checkout-total" aria-live="polite" aria-atomic="true">.*?<span class="r-checkout-sr">۰ تومان<\\/span><span aria-hidden="true">/);
       assert.match(pricingHtml, /class="r-checkout-mobile-total" href="#pricing-receipt">.*?<span class="r-checkout-sr">۰ تومان<\\/span><span aria-hidden="true">/);
@@ -170,24 +169,33 @@ test('Taranak server content, production discovery and preview indexing safeguar
       for (const duration of ['۱ ماه', '۳ ماه', '۶ ماه', '۱۲ ماه']) {
         assert.equal(pricingHtml.split('<span>' + duration).length - 1, 4, 'each slider displays ' + duration);
       }
-      assert.equal(pricingHtml.split('<div class="r-checkout-term-price">').length - 1, 4, 'one price row above each slider');
-      for (const amount of ['۴٬۴۰۰٬۰۰۰', '۲٬۴۰۰٬۰۰۰', '۵٬۴۵۰٬۰۰۰', '۱۷٬۵۰۰٬۰۰۰']) {
-        assert.ok(pricingHtml.includes(amount + '</bdi> <small>تومان</small>'), 'missing server-rendered module price: ' + amount);
+      const priceRows = [...pricingHtml.matchAll(/<div class="r-checkout-term-price">(.*?)<\\/div>/gs)].map(([, row]) => row);
+      const expectedPrices = [
+        ['۴٬۴۰۰٬۰۰۰', '۳٬۰۸۰٬۰۰۰'],
+        ['۲٬۴۰۰٬۰۰۰', '۱٬۶۸۰٬۰۰۰'],
+        ['۵٬۴۵۰٬۰۰۰', '۳٬۸۱۵٬۰۰۰'],
+        ['۲۵٬۰۰۰٬۰۰۰', '۱۷٬۵۰۰٬۰۰۰'],
+      ];
+      assert.equal(priceRows.length, expectedPrices.length, 'one price row above each slider');
+      for (const [index, [original, discounted]] of expectedPrices.entries()) {
+        const [listPrice, finalPrice] = priceRows[index].split('</del><strong>');
+        assert.ok(listPrice.startsWith('<del>') && listPrice.includes(original + '</bdi>'));
+        assert.ok(finalPrice?.includes(discounted + '</bdi> <small>تومان</small>'));
       }
       const support = pricingHtml.match(/<section\\b[^>]*aria-labelledby="pricing-support-title"[^>]*>(.*?)<\\/section>/s)[1];
       const tiers = [...support.matchAll(/<label\\b[^>]*>(.*?)<\\/label>/gs)].map(([, tier]) => tier);
       const expected = [
-        ['عادی', 'حداکثر ۱ هفتهٔ کاری', 'همیشه رایگان'],
-        ['طلایی', 'حداکثر ۳ روز کاری', '۵٬۰۰۰٬۰۰۰ تومان'],
-        ['VIP', 'حداکثر ۲۴ ساعت', '۱۰٬۰۰۰٬۰۰۰ تومان'],
-        ['CIP', 'حداکثر ۳ ساعت', 'قیمت هنوز اعلام نشده'],
+        ['عادی', 'چت‌بات هوش مصنوعی و رفع خطاهای نرم‌افزار', 'رایگان'],
+        ['طلایی', 'رفع مشکل حداکثر تا ۱۲ ساعت پس از ثبت تیکت', '۵٬۰۰۰٬۰۰۰ تومان / سال'],
+        ['VIP', 'پاسخ اولیه حداکثر تا ۱ ساعت است. زمان رفع مشکل تضمین نمی‌شود.', '۱۰٬۰۰۰٬۰۰۰ تومان / سال'],
       ];
       assert.equal(tiers.length, expected.length);
-      for (const [index, [channel, response, price]] of expected.entries()) {
-        assert.ok(tiers[index].includes('<bdi>' + channel + '</bdi>'));
-        assert.ok(tiers[index].includes('پاسخ: ' + response));
-        assert.ok(tiers[index].includes(price));
-        assert.equal(tiers[index].includes('disabled=""'), channel === 'CIP');
+      assert.ok(!support.includes('همیشه'));
+      for (const [index, [tier, details, price]] of expected.entries()) {
+        assert.ok(tiers[index].includes('<bdi>' + tier + '</bdi>'));
+        assert.ok(tiers[index].includes(details));
+        assert.ok(tiers[index].includes('<span>' + price + '</span>'));
+        assert.ok(!tiers[index].includes('disabled=""'));
       }
       for (const target of ['/taranak', '/taranak/admission', '/taranak/accounting', '/taranak/online-sales', '#pricing-receipt']) {
         assert.ok(pricingHtml.includes('href="' + target + '"'), 'missing pricing destination: ' + target);

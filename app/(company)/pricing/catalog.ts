@@ -1,9 +1,7 @@
 export const terms = [1, 3, 6, 12] as const;
 export type Term = (typeof terms)[number];
 
-const payrollDiscountPercent = 30;
-const discountedPayrollPrice = (baseIrr: number) => baseIrr * (100 - payrollDiscountPercent) / 100;
-const payrollOriginalPrices = { 1: 30_000_000, 3: 80_000_000, 6: 140_000_000, 12: 250_000_000 } as const;
+const moduleDiscountPercent = 30;
 
 export const modules = [
   {
@@ -12,7 +10,7 @@ export const modules = [
     guide: "/taranak/admission",
     guideSummary: "پذیرش کودکان، زمان بازی و تسویه با خانواده‌ها را یک‌جا مدیریت کنید.",
     description: "رزرو جشن‌ها و ثبت‌نام کلاس‌ها را یک‌جا مدیریت کنید",
-    prices: { 1: 0, 3: 11_500_000, 6: 22_000_000, 12: 44_000_000 },
+    originalPrices: { 1: 0, 3: 11_500_000, 6: 22_000_000, 12: 44_000_000 },
     features: [
       "برای جشن‌های خصوصی و رویدادها رزرو بگیرید",
       "تعداد مهمان‌های هر جشن را ثبت و اصلاح کنید",
@@ -27,7 +25,7 @@ export const modules = [
     guide: "/taranak/accounting",
     guideSummary: "دریافت‌ها و پرداخت‌ها را ثبت کنید و گردش مالی روزانه را ببینید.",
     description: "دریافت‌ها، پرداخت‌ها و تسویه‌ها را یک‌جا پیگیری کنید",
-    prices: { 1: 0, 3: 7_200_000, 6: 13_500_000, 12: 24_000_000 },
+    originalPrices: { 1: 0, 3: 7_200_000, 6: 13_500_000, 12: 24_000_000 },
     features: [
       "دریافت‌ها و پرداخت‌ها را ثبت کنید و با طرف حساب تسویه کنید",
       "انتقال وجه بین حساب‌های مجموعه را ثبت کنید",
@@ -40,7 +38,7 @@ export const modules = [
     id: "hr",
     title: "امور پرسنلی",
     description: "موجودی کالا و سوابق خرید و فروش را پیگیری کنید",
-    prices: { 1: 0, 3: 14_000_000, 6: 28_000_000, 12: 54_500_000 },
+    originalPrices: { 1: 0, 3: 14_000_000, 6: 28_000_000, 12: 54_500_000 },
     features: [
       "موجودی کالا را ثبت، بررسی و اصلاح کنید",
       "فروشنده، فاکتور خرید و پرداخت آن را ثبت کنید",
@@ -53,13 +51,7 @@ export const modules = [
     id: "payroll",
     title: "حقوق و دستمزد",
     description: "حقوق کارکنان را از بررسی کارکرد تا تسویه پیگیری کنید",
-    originalPrices: payrollOriginalPrices,
-    prices: {
-      1: discountedPayrollPrice(payrollOriginalPrices[1]),
-      3: discountedPayrollPrice(payrollOriginalPrices[3]),
-      6: discountedPayrollPrice(payrollOriginalPrices[6]),
-      12: discountedPayrollPrice(payrollOriginalPrices[12]),
-    },
+    originalPrices: { 1: 30_000_000, 3: 80_000_000, 6: 140_000_000, 12: 250_000_000 },
     features: [
       "کارکرد را از فایل اکسل یا جدول شیفت وارد کنید",
       "ورود و خروج، اضافه‌کاری و مرخصی هر نفر را بررسی کنید",
@@ -71,30 +63,31 @@ export const modules = [
 ] as const;
 
 type CatalogModule = (typeof modules)[number];
-type PricedModule = Exclude<CatalogModule, { prices: null }>;
+type PricedModule = Exclude<CatalogModule, { originalPrices: null }>;
 export function isPricedModule(module: CatalogModule): module is PricedModule {
-  return module.prices !== null;
+  return module.originalPrices !== null;
+}
+
+export function modulePrice(module: PricedModule, term: Term) {
+  return module.originalPrices[term] * (100 - moduleDiscountPercent) / 100;
 }
 
 const pricedModules = modules.filter(isPricedModule);
 
 export const support = [
-  { id: "standard", title: "عادی", response: "حداکثر ۱ هفتهٔ کاری", price: 0 },
-  { id: "gold", title: "طلایی", response: "حداکثر ۳ روز کاری", price: 50_000_000 },
-  { id: "vip", title: "VIP", response: "حداکثر ۲۴ ساعت", price: 100_000_000 },
-  { id: "cip", title: "CIP", response: "حداکثر ۳ ساعت", price: null },
+  { id: "standard", title: "عادی", details: "چت‌بات هوش مصنوعی و رفع خطاهای نرم‌افزار", price: 0 },
+  { id: "gold", title: "طلایی", details: "رفع مشکل حداکثر تا ۱۲ ساعت پس از ثبت تیکت", price: 50_000_000 },
+  { id: "vip", title: "VIP", details: "طبق توافق سطح خدمات، پاسخ اولیه حداکثر تا ۱ ساعت است. زمان رفع مشکل تضمین نمی‌شود.", price: 100_000_000 },
 ] as const;
 
-type PricedSupport = Extract<(typeof support)[number], { price: number }>;
-
-function findPricedSupport(id: unknown) {
-  return support.find((tier): tier is PricedSupport => tier.id === id && tier.price !== null);
+function findSupport(id: unknown) {
+  return support.find((tier) => tier.id === id);
 }
 
 export type ModuleId = PricedModule["id"];
 export type Selection = {
   modules: Partial<Record<ModuleId, Term>>;
-  support: PricedSupport["id"];
+  support: (typeof support)[number]["id"];
 };
 
 function fitsCoreTerm(term: Term, coreTerm: Term | undefined) {
@@ -126,6 +119,7 @@ export function updateModuleTerm(selected: Selection["modules"], id: ModuleId, t
 }
 
 const numberFa = new Intl.NumberFormat("fa-IR", { maximumFractionDigits: 1 });
+export const moduleDiscountLabel = `${numberFa.format(moduleDiscountPercent)}٪`;
 export const tomanAmount = (irr: number) => numberFa.format(irr / 10);
 export const toman = (irr: number) => `${tomanAmount(irr)} تومان`;
 export const termLabel = (term: Term) => `${numberFa.format(term)} ماه`;
@@ -133,17 +127,17 @@ export const termLabel = (term: Term) => `${numberFa.format(term)} ماه`;
 export function quote(selection: Selection) {
   const lines = pricedModules.flatMap((module) => {
     const term = selection.modules[module.id];
-    return term ? [{ id: module.id, title: module.title, period: termLabel(term), price: module.prices[term] }] : [];
+    return term ? [{ id: module.id, title: module.title, period: termLabel(term), price: modulePrice(module, term) }] : [];
   });
-  const tier = findPricedSupport(selection.support)!;
+  const tier = findSupport(selection.support)!;
   const items = [
     ...lines,
     { id: "baranak", title: "انتشار در بارانک", period: "بدون هزینهٔ عضویت", price: 0 },
-    { id: tier.id, title: `پشتیبانی ${tier.title}`, period: tier.price ? "یک سال" : "همیشه رایگان", price: tier.price },
+    { id: tier.id, title: `پشتیبانی ${tier.title}`, period: tier.price ? "یک سال" : "رایگان", price: tier.price },
   ];
   return {
     items,
-    supportResponse: tier.response,
+    supportDetails: tier.details,
     totalIrr: items.reduce((total, item) => total + item.price, 0),
     needsCore: pricedModules.some(({ id }) => {
       const term = selection.modules[id];
@@ -155,7 +149,7 @@ export function quote(selection: Selection) {
 export function parseSelection(value: unknown): Selection | null {
   if (!value || typeof value !== "object" || Array.isArray(value)) return null;
   const input = value as Record<string, unknown>;
-  const tier = findPricedSupport(input.support);
+  const tier = findSupport(input.support);
   if (!tier || !input.modules || typeof input.modules !== "object" || Array.isArray(input.modules)) return null;
   const selected: Selection["modules"] = {};
   for (const [id, term] of Object.entries(input.modules)) {

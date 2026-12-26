@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { type CSSProperties, type FormEvent, useEffect, useRef, useState } from "react";
-import { availableModuleTerms, isPricedModule, modules, normalizeMobile, quote, support, termLabel, terms, toman, tomanAmount, updateModuleTerm, type ModuleId, type Selection, type Term } from "./catalog";
+import { availableModuleTerms, isPricedModule, moduleDiscountLabel, modulePrice, modules, normalizeMobile, quote, support, termLabel, terms, toman, tomanAmount, updateModuleTerm, type ModuleId, type Selection, type Term } from "./catalog";
 
 const persianDigits = [..."۰۱۲۳۴۵۶۷۸۹"];
 
@@ -93,8 +93,9 @@ function ModuleTerms({ module, term, availableTerms, noteId, onChange }: {
   const last = Math.max(0, availableTerms.length - 1);
   const displayedTerm = term ?? availableTerms[last] ?? terms[terms.length - 1];
   const activeIndex = term === undefined ? 0 : terms.indexOf(term);
-  const amount = module.prices[displayedTerm];
-  const original = "originalPrices" in module ? module.originalPrices[displayedTerm] : null;
+  const amount = modulePrice(module, displayedTerm);
+  const original = module.originalPrices[displayedTerm];
+  const hasDiscount = original > amount;
   const price = amount === 0 ? "رایگان" : toman(amount);
 
   return (
@@ -104,12 +105,12 @@ function ModuleTerms({ module, term, availableTerms, noteId, onChange }: {
       "--term-progress": `${activeIndex / (terms.length - 1) * 100}%`,
     } as CSSProperties}>
       <div className="r-checkout-term-price">
-        {original !== null && <del>
+        {hasDiscount && <del>
           <span className="r-checkout-sr">قیمت اولیه: </span>
           <bdi dir="ltr">{tomanAmount(original)}</bdi><span className="r-checkout-sr"> تومان</span>
         </del>}
         <strong>
-          {original !== null && <span className="r-checkout-sr">قیمت نهایی: </span>}
+          {hasDiscount && <span className="r-checkout-sr">قیمت نهایی: </span>}
           {amount === 0 ? price : <><bdi dir="ltr">{tomanAmount(amount)}</bdi>{" "}<small>تومان</small></>}
         </strong>
       </div>
@@ -220,6 +221,7 @@ export function Checkout() {
         <div className="r-checkout-options">
           <section aria-labelledby="pricing-modules-title">
             <h2 id="pricing-modules-title">ماژول‌ها و مدت اشتراک</h2>
+            <p>{moduleDiscountLabel} تخفیف برای همهٔ اشتراک‌های پولی ماژول‌ها</p>
             {modules.map((module) => {
               const priced = isPricedModule(module) ? module : null;
               const term = priced ? selection.modules[priced.id] : undefined;
@@ -281,22 +283,16 @@ export function Checkout() {
           </section>
           <section aria-labelledby="pricing-support-title">
             <h2 id="pricing-support-title">سطح پشتیبانی</h2>
-            <p>سطح پشتیبانی را بر اساس زمان پاسخ انتخاب کنید.</p>
             <fieldset className="r-checkout-support">
-              <legend className="r-checkout-sr">زمان پاسخ پشتیبانی</legend>
-              {support.map((tier) => {
-                const id = tier.price === null ? null : tier.id;
-                return (
-                  <label key={tier.id} data-selected={selection.support === id}>
-                    <input type="radio" name="support" checked={selection.support === id} disabled={id === null}
-                      onChange={() => { if (id) setSelection({ ...selection, support: id }); }} />
-                    <span><strong><bdi>{tier.title}</bdi></strong><small>پاسخ: {tier.response}</small></span>
-                    <span>{tier.price === null
-                      ? "قیمت هنوز اعلام نشده"
-                      : tier.price === 0 ? "همیشه رایگان" : `${toman(tier.price)} / سال`}</span>
-                  </label>
-                );
-              })}
+              <legend className="r-checkout-sr">انتخاب سطح پشتیبانی</legend>
+              {support.map((tier) => (
+                <label key={tier.id} data-selected={selection.support === tier.id}>
+                  <input type="radio" name="support" checked={selection.support === tier.id}
+                    onChange={() => setSelection({ ...selection, support: tier.id })} />
+                  <span><strong><bdi>{tier.title}</bdi></strong><small>{tier.details}</small></span>
+                  <span>{tier.price === 0 ? "رایگان" : `${toman(tier.price)} / سال`}</span>
+                </label>
+              ))}
             </fieldset>
           </section>
         </div>

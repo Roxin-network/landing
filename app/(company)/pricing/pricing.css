@@ -415,14 +415,13 @@
   cursor: pointer;
   transition: background-color var(--checkout-motion), border-color var(--checkout-motion);
 }
-.r-checkout-support label:not(:has(input:disabled)):hover {
+.r-checkout-support label:hover {
   background: var(--checkout-soft);
 }
 .r-checkout-switch:has(input:disabled),
 .r-checkout-switch input:disabled {
   cursor: not-allowed;
 }
-.r-checkout-support label:has(input:disabled),
 .r-checkout-switch:has(input:disabled) {
   opacity: .7;
 }
@@ -436,10 +435,6 @@
 .r-checkout-support label > span:last-child {
   margin-inline-start: auto;
   text-align: end;
-}
-.r-checkout-support label:has(input:disabled) {
-  color: var(--r-muted);
-  cursor: default;
 }
 .r-checkout-page summary {
   display: flex;
