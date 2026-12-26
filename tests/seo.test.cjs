@@ -120,17 +120,58 @@ test('Taranak server content, production discovery and preview indexing safeguar
       titles.add(pricingPage.metadata.title);
       descriptions.add(pricingPage.metadata.description);
       for (const text of [
-        'با خرید هر ماژول، همهٔ امکانات همان ماژول را دریافت می‌کنید',
-        'عضویت رایگان', '۱۰٪ کارمزد هر فروش', 'همیشه در بسته', '۱ ماه رایگان', 'بدون پرداخت',
-        'رزرو جشن خصوصی', 'مشاهدهٔ عملیات مالی روزانه', 'ثبت برگشت کالا',
+        'عضویت رایگان', '۱۰٪ کارمزد هر فروش', 'همیشه فعال', '۱ ماه رایگان', 'بدون پرداخت',
       ]) assert.ok(pricingHtml.includes(text), 'missing public offer detail: ' + text);
-      assert.equal((pricingHtml.match(/<dt>/g) || []).length, 32, 'render all published feature rows, included Baranak, and default support');
-      assert.equal((pricingHtml.match(/name="term-/g) || []).length, 12);
+      const moduleFeatures = [...pricingHtml.matchAll(/<details class="r-checkout-disclosure"([^>]*)>.*?<ul class="r-checkout-features">(.*?)<\\/ul>/gs)];
+      const expectedActions = [
+        ['جشن‌های خصوصی و رویدادها', 'تعداد مهمان', 'دریافت شهریه', 'پروندهٔ مشتریان', 'ساعت کاری و تنظیمات پایه'],
+        ['با طرف حساب تسویه کنید', 'انتقال وجه', 'حساب تسویه', 'اعلان‌های حسابداری', 'اصلاح سند'],
+        ['موجودی کالا', 'فاکتور خرید', 'تخفیف', 'سوابق فاکتورهای خرید و فروش', 'برگشت کالا'],
+        ['فایل اکسل', 'اضافه‌کاری و مرخصی', 'فرمول هر کارمند', 'فیش حقوقی و ریز محاسبات', 'ماندهٔ حقوق'],
+      ];
+      assert.equal(moduleFeatures.length, expectedActions.length);
+      for (const [index, [, attributes, actions]] of moduleFeatures.entries()) {
+        assert.ok(!attributes.includes('open'), 'module features start collapsed');
+        for (const action of expectedActions[index]) assert.ok(actions.includes(action), 'missing module action: ' + action);
+      }
+      const durationSliders = pricingHtml.match(/<input\\b(?=[^>]*type="range")(?=[^>]*name="term-)[^>]*>/g) || [];
+      assert.equal(durationSliders.length, 4, 'each priced module has one duration slider');
+      for (const slider of durationSliders) {
+        assert.equal(slider.includes('disabled=""'), !slider.includes('name="term-core"'),
+          'the main module can be added from its slider; add-ons require the main module');
+        assert.match(slider, /aria-valuetext="[^"]+، به بسته افزوده نشده"/);
+      }
+      const durationStops = pricingHtml.match(/<button\\b[^>]*class="r-checkout-term-stop"[^>]*>/g) || [];
+      assert.equal(durationStops.length, 16);
+      assert.equal(durationStops.filter(stop => !stop.includes('disabled=""')).length, 4,
+        'every main-module duration is clickable before the module is added');
+      assert.ok(durationStops.every(stop => stop.includes('aria-pressed="false"')));
+      assert.ok(durationSliders.some(slider => slider.includes('name="term-payroll"')));
+      assert.ok(!pricingHtml.includes('قیمت‌ها با ۳۰٪ تخفیف'));
+      assert.match(pricingHtml, /<del>[^]*?۲۵٬۰۰۰٬۰۰۰<\\/bdi>[^]*?<\\/del><strong>[^]*?۱۷٬۵۰۰٬۰۰۰<\\/bdi>/);
+      assert.ok(pricingHtml.includes('برای انتخاب مدت، ابتدا مدیریت خانهٔ بازی را به بسته اضافه کنید'));
+      const receipt = pricingHtml.match(/<aside\\b[^>]*id="pricing-receipt"[^>]*>(.*?)<\\/aside>/s)[1];
+      assert.match(receipt, /<dt><bdi>انتشار در بارانک<\\/bdi><\\/dt><dd>عضویت رایگان<\\/dd>/);
+      assert.match(receipt, /<dt><bdi>پشتیبانی عادی<\\/bdi><\\/dt><dd>رایگان<\\/dd>/);
+      assert.match(receipt, /class="r-checkout-total" aria-live="polite" aria-atomic="true">.*?<span class="r-checkout-sr">۰ تومان<\\/span><span aria-hidden="true">/);
+      assert.match(pricingHtml, /class="r-checkout-mobile-total" href="#pricing-receipt">.*?<span class="r-checkout-sr">۰ تومان<\\/span><span aria-hidden="true">/);
       const baranak = pricingHtml.match(/<section\\b[^>]*aria-labelledby="pricing-baranak-title"[^>]*>(.*?)<\\/section>/s)[1];
       assert.ok(!baranak.includes('<input'), 'included Baranak is not a selectable option');
+      assert.match(baranak, /<button[^>]*popovertarget="pricing-baranak-info"[^>]*aria-label="دربارهٔ انتشار در بارانک"/i);
+      assert.match(baranak, /id="pricing-baranak-info" popover="auto"/);
       assert.match(baranak, /target="_blank"[^>]*rel="noopener noreferrer"[^>]*href="\\/taranak\\/online-sales"/);
-      for (const text of ['۵۵۰٬۰۰۰ تومان', '۴٬۴۰۰٬۰۰۰ تومان', '۲٬۴۰۰٬۰۰۰ تومان', '۵٬۴۵۰٬۰۰۰ تومان']) {
-        assert.ok(pricingHtml.includes(text), 'missing server-rendered module price: ' + text);
+      for (const [id, route] of [['core', '/taranak/admission'], ['accounting', '/taranak/accounting']]) {
+        assert.ok(pricingHtml.includes('popoverTarget="pricing-' + id + '-info"'));
+        const popup = pricingHtml.split('id="pricing-' + id + '-info" popover="auto"')[1].split('</div>')[0];
+        assert.ok(popup.includes('<p>'), 'guide should summarize the module before opening a new tab');
+        assert.ok(popup.includes('target="_blank" rel="noopener noreferrer" href="' + route + '"'));
+      }
+      for (const duration of ['۱ ماه', '۳ ماه', '۶ ماه', '۱۲ ماه']) {
+        assert.equal(pricingHtml.split('<span>' + duration).length - 1, 4, 'each slider displays ' + duration);
+      }
+      assert.equal(pricingHtml.split('<div class="r-checkout-term-price">').length - 1, 4, 'one price row above each slider');
+      for (const amount of ['۴٬۴۰۰٬۰۰۰', '۲٬۴۰۰٬۰۰۰', '۵٬۴۵۰٬۰۰۰', '۱۷٬۵۰۰٬۰۰۰']) {
+        assert.ok(pricingHtml.includes(amount + '</bdi> <small>تومان</small>'), 'missing server-rendered module price: ' + amount);
       }
       const support = pricingHtml.match(/<section\\b[^>]*aria-labelledby="pricing-support-title"[^>]*>(.*?)<\\/section>/s)[1];
       const tiers = [...support.matchAll(/<label\\b[^>]*>(.*?)<\\/label>/gs)].map(([, tier]) => tier);

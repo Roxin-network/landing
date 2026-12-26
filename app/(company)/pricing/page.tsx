@@ -14,7 +14,7 @@ export default function PricingPage() {
       <header className="r-checkout-heading">
         <Link href="/taranak">آشنایی با ترانک</Link>
         <h1>بستهٔ ترانک برای خانهٔ بازی شما</h1>
-        <p>ماژول‌ها، مدت اشتراک و پشتیبانی را انتخاب کنید و جمع هزینه را پیش از ثبت درخواست ببینید.</p>
+        <p>بسته را بسازید و قیمت را ببینید</p>
       </header>
       <Checkout />
       <section className="r-checkout-faq" aria-labelledby="pricing-faq-title">
@@ -25,7 +25,7 @@ export default function PricingPage() {
         </details>
         <details>
           <summary>می‌توانم ترانک را پیش از خرید امتحان کنم؟</summary>
-          <p>بله. مدیریت خانهٔ بازی را ۱ ماه رایگان امتحان کنید. این صفحه فقط برای انتخاب بسته و ثبت درخواست تماس است.</p>
+          <p>مدیریت خانهٔ بازی، حسابداری و امور پرسنلی را می‌توانید ۱ ماه رایگان امتحان کنید. قیمت حقوق و دستمزد جداگانه محاسبه می‌شود.</p>
         </details>
         <details>
           <summary>بعد از پایان اشتراک چه می‌شود؟</summary>

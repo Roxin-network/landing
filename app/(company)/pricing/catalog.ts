@@ -1,64 +1,82 @@
 export const terms = [1, 3, 6, 12] as const;
 export type Term = (typeof terms)[number];
 
+const payrollDiscountPercent = 30;
+const discountedPayrollPrice = (baseIrr: number) => baseIrr * (100 - payrollDiscountPercent) / 100;
+const payrollOriginalPrices = { 1: 30_000_000, 3: 80_000_000, 6: 140_000_000, 12: 250_000_000 } as const;
+
 export const modules = [
   {
     id: "core",
     title: "مدیریت خانهٔ بازی",
     guide: "/taranak/admission",
-    description: "رزرو جشن و رویداد، ثبت‌نام کلاس و مدیریت اطلاعات مشتریان",
-    prices: { 1: 5_500_000, 3: 11_500_000, 6: 22_000_000, 12: 44_000_000 },
+    guideSummary: "پذیرش کودکان، زمان بازی و تسویه با خانواده‌ها را یک‌جا مدیریت کنید.",
+    description: "رزرو جشن‌ها و ثبت‌نام کلاس‌ها را یک‌جا مدیریت کنید",
+    prices: { 1: 0, 3: 11_500_000, 6: 22_000_000, 12: 44_000_000 },
     features: [
-      ["تعداد مهمان‌های جشن", "تعداد واقعی مهمان‌ها را ثبت کنید و اگر تغییر کرد، همان رزرو را اصلاح کنید."],
-      ["رزرو جشن خصوصی", "زمان جشن هر خانواده را ثبت کنید تا رزروهای مجموعه با هم تداخل پیدا نکنند."],
-      ["ثبت‌نام کلاس و شهریه", "ثبت‌نام کودک و دریافت شهریه را در یک روند پیگیری کنید."],
-      ["مدیریت مشتریان", "اطلاعات مشتری را ثبت و در صورت تغییر به‌روز کنید."],
-      ["مشاهدهٔ مشتریان", "اطلاعات ثبت‌شدهٔ هر مشتری را بدون تغییر در پرونده ببینید."],
-      ["مدیریت تعاریف پایه", "تنظیمات پایه‌ای را که در کار روزانه استفاده می‌شوند، ثبت یا اصلاح کنید."],
-      ["مشاهدهٔ تعاریف پایه", "قبل از ثبت عملیات، تنظیمات پایهٔ مجموعه را بررسی کنید."],
-      ["رزرو رویداد", "رزرو خانواده‌ها برای رویدادهای مجموعه را ثبت کنید."],
-      ["ویرایش ساعات کاری", "وقتی برنامهٔ کاری عوض می‌شود، ساعت‌های مجموعه را به‌روز کنید."],
-      ["مشاهدهٔ ساعات کاری", "پیش از هماهنگی با خانواده‌ها، ساعت‌های ثبت‌شده را ببینید."],
+      "برای جشن‌های خصوصی و رویدادها رزرو بگیرید",
+      "تعداد مهمان‌های هر جشن را ثبت و اصلاح کنید",
+      "ثبت‌نام کلاس‌ها و دریافت شهریه را پیگیری کنید",
+      "پروندهٔ مشتریان را ببینید و به‌روز کنید",
+      "ساعت کاری و تنظیمات پایهٔ مجموعه را مدیریت کنید",
     ],
   },
   {
     id: "accounting",
     title: "حسابداری",
     guide: "/taranak/accounting",
-    description: "پیگیری دریافت‌ها، پرداخت‌ها و تسویهٔ حساب‌ها",
-    prices: { 1: 2_700_000, 3: 7_200_000, 6: 13_500_000, 12: 24_000_000 },
+    guideSummary: "دریافت‌ها و پرداخت‌ها را ثبت کنید و گردش مالی روزانه را ببینید.",
+    description: "دریافت‌ها، پرداخت‌ها و تسویه‌ها را یک‌جا پیگیری کنید",
+    prices: { 1: 0, 3: 7_200_000, 6: 13_500_000, 12: 24_000_000 },
     features: [
-      ["اصلاح سند", "اشتباه‌های ثبت مالی را از طریق اصلاح سند پیگیری کنید."],
-      ["اعلان‌های حسابداری", "اعلان‌های مرتبط با کارهای حسابداری را در یک جا ببینید."],
-      ["پرداخت به طرف حساب", "پرداخت به فروشنده یا طرف حساب را ثبت کنید تا سابقهٔ پرداخت مشخص باشد."],
-      ["مشاهدهٔ دریافت‌ها", "بررسی کنید چه مبالغی از مشتری یا طرف حساب دریافت شده است."],
-      ["دریافت وجه و تسویه", "دریافت وجه را ثبت کنید و حساب طرف مقابل را تسویه کنید."],
-      ["انتقال بین حساب‌ها", "جابجایی وجه بین حساب‌های مجموعه را جدا از درآمد یا هزینه ثبت کنید."],
-      ["مدیریت حساب‌های بانکی", "حساب‌های بانکی مورد استفادهٔ مجموعه را تعریف و به‌روز کنید."],
-      ["مشاهدهٔ حساب‌های بانکی", "برای بررسی عملیات مالی، حساب‌های ثبت‌شدهٔ مجموعه را ببینید."],
-      ["تنظیم حساب تسویه", "حسابی را که برای تسویه استفاده می‌کنید، مشخص کنید."],
-      ["مشاهدهٔ عملیات مالی روزانه", "در پایان روز، عملیات مالی ثبت‌شدهٔ مجموعه را مرور کنید."],
+      "دریافت‌ها و پرداخت‌ها را ثبت کنید و با طرف حساب تسویه کنید",
+      "انتقال وجه بین حساب‌های مجموعه را ثبت کنید",
+      "حساب‌های بانکی را مدیریت و حساب تسویه را مشخص کنید",
+      "عملیات مالی روزانه و اعلان‌های حسابداری را مرور کنید",
+      "اشتباه‌های ثبت مالی را با اصلاح سند برطرف کنید",
     ],
   },
   {
     id: "hr",
     title: "امور پرسنلی",
-    description: "ثبت موجودی، فاکتورهای خرید و فروش و برگشت کالا",
-    prices: { 1: 4_900_000, 3: 14_000_000, 6: 28_000_000, 12: 54_500_000 },
+    description: "موجودی کالا و سوابق خرید و فروش را پیگیری کنید",
+    prices: { 1: 0, 3: 14_000_000, 6: 28_000_000, 12: 54_500_000 },
     features: [
-      ["ثبت و اصلاح موجودی", "تعداد اولیهٔ کالا را ثبت کنید و اختلاف شمارش را اصلاح کنید."],
-      ["مشاهدهٔ موجودی کالا", "پیش از فروش یا سفارش مجدد، موجودی ثبت‌شده را بررسی کنید."],
-      ["تعریف طرف حساب در خرید", "هنگام خرید، فروشنده را به‌عنوان طرف حساب ثبت کنید."],
-      ["ثبت فاکتور و پرداخت خرید", "مبلغ خرید کالا و پرداخت به فروشنده را ثبت کنید."],
-      ["مشاهدهٔ فاکتورهای خرید", "برای پیگیری خرید قبلی، فاکتور ثبت‌شده را پیدا کنید."],
-      ["ثبت فاکتور فروش", "برای کالاهای فروخته‌شده فاکتور ثبت کنید."],
-      ["تغییر قیمت و تخفیف فروش", "قیمت یا تخفیف فروش را هنگام ثبت فاکتور تنظیم کنید."],
-      ["مشاهدهٔ فاکتور فروش", "اگر مشتری دربارهٔ خرید قبلی سؤال داشت، فاکتور را بررسی کنید."],
-      ["ثبت برگشت کالا", "مرجوعی کالا را جدا از فروش اصلی ثبت کنید."],
-      ["مشاهدهٔ برگشت کالا", "سابقهٔ کالاهای برگشتی را برای پیگیری مرجوعی ببینید."],
+      "موجودی کالا را ثبت، بررسی و اصلاح کنید",
+      "فروشنده، فاکتور خرید و پرداخت آن را ثبت کنید",
+      "فاکتور فروش را با قیمت و تخفیف دلخواه ثبت کنید",
+      "سوابق فاکتورهای خرید و فروش را بررسی کنید",
+      "برگشت کالا را ثبت و سابقهٔ آن را پیگیری کنید",
+    ],
+  },
+  {
+    id: "payroll",
+    title: "حقوق و دستمزد",
+    description: "حقوق کارکنان را از بررسی کارکرد تا تسویه پیگیری کنید",
+    originalPrices: payrollOriginalPrices,
+    prices: {
+      1: discountedPayrollPrice(payrollOriginalPrices[1]),
+      3: discountedPayrollPrice(payrollOriginalPrices[3]),
+      6: discountedPayrollPrice(payrollOriginalPrices[6]),
+      12: discountedPayrollPrice(payrollOriginalPrices[12]),
+    },
+    features: [
+      "کارکرد را از فایل اکسل یا جدول شیفت وارد کنید",
+      "ورود و خروج، اضافه‌کاری و مرخصی هر نفر را بررسی کنید",
+      "حقوق را با فرمول هر کارمند محاسبه و ریز محاسبات را بررسی کنید",
+      "فیش حقوقی و ریز محاسبات را چاپ کنید",
+      "پرداخت‌های مرحله‌ای را ثبت کنید و ماندهٔ حقوق هر نفر را ببینید",
     ],
   },
 ] as const;
+
+type CatalogModule = (typeof modules)[number];
+type PricedModule = Exclude<CatalogModule, { prices: null }>;
+export function isPricedModule(module: CatalogModule): module is PricedModule {
+  return module.prices !== null;
+}
+
+const pricedModules = modules.filter(isPricedModule);
 
 export const support = [
   { id: "standard", title: "عادی", response: "حداکثر ۱ هفتهٔ کاری", price: 0 },
@@ -73,18 +91,47 @@ function findPricedSupport(id: unknown) {
   return support.find((tier): tier is PricedSupport => tier.id === id && tier.price !== null);
 }
 
-type ModuleId = (typeof modules)[number]["id"];
+export type ModuleId = PricedModule["id"];
 export type Selection = {
   modules: Partial<Record<ModuleId, Term>>;
   support: PricedSupport["id"];
 };
 
+function fitsCoreTerm(term: Term, coreTerm: Term | undefined) {
+  return term <= (coreTerm ?? 0);
+}
+
+export function availableModuleTerms(selected: Selection["modules"], id: ModuleId) {
+  return id === "core" ? terms : terms.filter((term) => fitsCoreTerm(term, selected.core));
+}
+
+export function updateModuleTerm(selected: Selection["modules"], id: ModuleId, term?: Term) {
+  const adjusted: string[] = [];
+  if (id !== "core" && term && !fitsCoreTerm(term, selected.core)) return { selected, adjusted };
+
+  const next = { ...selected };
+  if (term) next[id] = term;
+  else delete next[id];
+
+  if (id === "core") {
+    for (const module of pricedModules) {
+      const currentTerm = next[module.id];
+      if (module.id === "core" || !currentTerm || fitsCoreTerm(currentTerm, term)) continue;
+      if (term) next[module.id] = term;
+      else delete next[module.id];
+      adjusted.push(module.title);
+    }
+  }
+  return { selected: next, adjusted };
+}
+
 const numberFa = new Intl.NumberFormat("fa-IR", { maximumFractionDigits: 1 });
-export const toman = (irr: number) => `${numberFa.format(irr / 10)} تومان`;
+export const tomanAmount = (irr: number) => numberFa.format(irr / 10);
+export const toman = (irr: number) => `${tomanAmount(irr)} تومان`;
 export const termLabel = (term: Term) => `${numberFa.format(term)} ماه`;
 
 export function quote(selection: Selection) {
-  const lines = modules.flatMap((module) => {
+  const lines = pricedModules.flatMap((module) => {
     const term = selection.modules[module.id];
     return term ? [{ id: module.id, title: module.title, period: termLabel(term), price: module.prices[term] }] : [];
   });
@@ -98,7 +145,10 @@ export function quote(selection: Selection) {
     items,
     supportResponse: tier.response,
     totalIrr: items.reduce((total, item) => total + item.price, 0),
-    needsCore: lines.some(({ id }) => id !== "core" && selection.modules[id]! > (selection.modules.core ?? 0)),
+    needsCore: pricedModules.some(({ id }) => {
+      const term = selection.modules[id];
+      return id !== "core" && term !== undefined && !fitsCoreTerm(term, selection.modules.core);
+    }),
   };
 }
 
@@ -109,7 +159,7 @@ export function parseSelection(value: unknown): Selection | null {
   if (!tier || !input.modules || typeof input.modules !== "object" || Array.isArray(input.modules)) return null;
   const selected: Selection["modules"] = {};
   for (const [id, term] of Object.entries(input.modules)) {
-    const module = modules.find((entry) => entry.id === id);
+    const module = pricedModules.find((entry) => entry.id === id);
     const validTerm = terms.find((entry) => entry === term);
     if (!module || !validTerm) return null;
     selected[module.id] = validTerm;

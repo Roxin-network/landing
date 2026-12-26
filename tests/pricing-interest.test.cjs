@@ -18,7 +18,8 @@ before(() => {
 after(() => { if (output) rmSync(output, { recursive: true, force: true }); });
 
 const selection = { modules: { core: 6, accounting: 3, hr: 1 }, support: 'gold' };
-const input = { selection, phone: '۰۹۱۲۳۴۵۶۷۸۹', totalIrr: 84_100_000 };
+const input = { selection, phone: '۰۹۱۲۳۴۵۶۷۸۹', totalIrr: 79_200_000 };
+const freeSelection = { modules: { core: 1, accounting: 1, hr: 1 }, support: 'standard' };
 
 function request(body = JSON.stringify(input), headers = {}) {
   return new Request('http://localhost:3000/api/pricing-interest', {
@@ -44,17 +45,65 @@ function useDestination(t, overrides = {}) {
   }
 }
 
-test('quotes every published term at the current screenshot price, not the crossed-out price', () => {
+test('quotes the published prices, including the payroll discount and the three free first-month offers', () => {
   assert.deepEqual(catalog.terms, [1, 3, 6, 12]);
-  assert.deepEqual(catalog.modules.map(({ prices }) => Object.values(prices)), [
-    [5_500_000, 11_500_000, 22_000_000, 44_000_000],
-    [2_700_000, 7_200_000, 13_500_000, 24_000_000],
-    [4_900_000, 14_000_000, 28_000_000, 54_500_000],
+  assert.deepEqual(catalog.modules.map(({ prices }) => prices && Object.values(prices)), [
+    [0, 11_500_000, 22_000_000, 44_000_000],
+    [0, 7_200_000, 13_500_000, 24_000_000],
+    [0, 14_000_000, 28_000_000, 54_500_000],
+    [21_000_000, 56_000_000, 98_000_000, 175_000_000],
   ]);
   assert.deepEqual(catalog.support.map(({ price }) => price), [0, 50_000_000, 100_000_000, null]);
   assert.equal(catalog.quote(selection).totalIrr, input.totalIrr);
   assert.equal(catalog.quote({ modules: {}, support: 'standard' }).totalIrr, 0);
+  const trial = catalog.quote(freeSelection);
+  assert.equal(trial.totalIrr, 0);
+  for (const id of ['core', 'accounting', 'hr']) {
+    const item = trial.items.find((line) => line.id === id);
+    assert.equal(item.period, '۱ ماه');
+    assert.equal(item.price, 0);
+  }
+  assert.equal(trial.needsCore, false);
   assert.equal(catalog.quote({ ...selection, modules: { core: 1, accounting: 3 } }).needsCore, true);
+});
+
+test('bounds add-on terms by the primary term without restricting primary options', () => {
+  assert.deepEqual(catalog.availableModuleTerms({}, 'core'), [1, 3, 6, 12]);
+  for (const id of ['accounting', 'hr']) {
+    assert.deepEqual(catalog.availableModuleTerms({}, id), []);
+    assert.deepEqual(catalog.availableModuleTerms({ core: 3 }, id), [1, 3]);
+    assert.deepEqual(catalog.availableModuleTerms({ core: 6 }, id), [1, 3, 6]);
+    for (const core of [undefined, ...catalog.terms]) {
+      for (const term of catalog.terms) {
+        const selected = { core, [id]: term };
+        assert.equal(catalog.availableModuleTerms(selected, id).includes(term), !catalog.quote({ ...selection, modules: selected }).needsCore);
+      }
+    }
+  }
+  assert.deepEqual(catalog.availableModuleTerms({ core: 12, accounting: 3, hr: 6 }, 'core'), [1, 3, 6, 12]);
+});
+
+test('coordinates add-ons when shortening or removing the primary term, without extending them', () => {
+  const original = { core: 12, accounting: 6, hr: 1 };
+  const shortened = catalog.updateModuleTerm(original, 'core', 3);
+  assert.deepEqual(shortened, {
+    selected: { core: 3, accounting: 3, hr: 1 },
+    adjusted: ['حسابداری'],
+  });
+  assert.equal(original.accounting, 6);
+  assert.equal(catalog.quote({ ...selection, modules: shortened.selected }).needsCore, false);
+  assert.deepEqual(catalog.updateModuleTerm(shortened.selected, 'core', 12), {
+    selected: { core: 12, accounting: 3, hr: 1 },
+    adjusted: [],
+  });
+  assert.deepEqual(catalog.updateModuleTerm(shortened.selected, 'accounting', 6), {
+    selected: shortened.selected,
+    adjusted: [],
+  });
+  assert.deepEqual(catalog.updateModuleTerm(shortened.selected, 'core'), {
+    selected: {},
+    adjusted: ['حسابداری', 'امور پرسنلی'],
+  });
 });
 
 test('normalizes local and international mobile formats, including Persian and Arabic digits', () => {
@@ -74,9 +123,9 @@ test('publishes the canonical package and phone with a server-only credential', 
     assert.equal(options.redirect, 'error');
     assert.ok(options.signal instanceof AbortSignal);
     for (const text of ['09123456789', 'مدیریت خانهٔ بازی (۶ ماه): ۲٬۲۰۰٬۰۰۰ تومان',
-      'حسابداری (۳ ماه): ۷۲۰٬۰۰۰ تومان', 'امور پرسنلی (۱ ماه): ۴۹۰٬۰۰۰ تومان',
+      'حسابداری (۳ ماه): ۷۲۰٬۰۰۰ تومان', 'امور پرسنلی (۱ ماه): ۰ تومان',
       'پشتیبانی طلایی (یک سال): ۵٬۰۰۰٬۰۰۰ تومان', 'انتشار در بارانک (بدون هزینهٔ عضویت): ۰ تومان',
-      'زمان پاسخ پشتیبانی: حداکثر ۳ روز کاری', 'جمع بسته: ۸٬۴۱۰٬۰۰۰ تومان', '۱۰٪ کارمزد']) {
+      'زمان پاسخ پشتیبانی: حداکثر ۳ روز کاری', 'جمع بسته: ۷٬۹۲۰٬۰۰۰ تومان', '۱۰٪ کارمزد']) {
       assert.ok(options.body.includes(text), text);
     }
     assert.ok(!options.body.includes('ignored'));
@@ -103,12 +152,43 @@ test('accepts the free package and always includes Baranak, even if a stale clie
   assert.equal(publish.mock.callCount(), 1);
 });
 
+test('sends the three free one-month modules at no charge', async t => {
+  useDestination(t);
+  const publish = t.mock.method(global, 'fetch', async (_url, { body }) => {
+    assert.match(body, /مدیریت خانهٔ بازی \(۱ ماه\): ۰ تومان/);
+    assert.match(body, /حسابداری \(۱ ماه\): ۰ تومان/);
+    assert.match(body, /امور پرسنلی \(۱ ماه\): ۰ تومان/);
+    assert.match(body, /جمع بسته: ۰ تومان/);
+    return new Response('{}');
+  });
+  const trial = { ...input, selection: freeSelection };
+  assert.equal((await POST(request(JSON.stringify({ ...trial, totalIrr: 7_600_000 })))).status, 409);
+  assert.equal(publish.mock.callCount(), 0);
+  assert.equal((await POST(request(JSON.stringify({ ...trial, totalIrr: 0 })))).status, 200);
+  assert.equal(publish.mock.callCount(), 1);
+});
+
+test('includes payroll at its discounted price and rejects stale totals based on list price', async t => {
+  useDestination(t);
+  const publish = t.mock.method(global, 'fetch', async (_url, { body }) => {
+    assert.match(body, /حقوق و دستمزد \(۳ ماه\): ۵٬۶۰۰٬۰۰۰ تومان/);
+    assert.match(body, /جمع بسته: ۶٬۷۵۰٬۰۰۰ تومان/);
+    return new Response('{}');
+  });
+  const payroll = { ...input, selection: { modules: { core: 3, payroll: 3 }, support: 'standard' } };
+  assert.equal((await POST(request(JSON.stringify({ ...payroll, totalIrr: 91_500_000 })))).status, 409);
+  assert.equal(publish.mock.callCount(), 0);
+  assert.equal((await POST(request(JSON.stringify({ ...payroll, totalIrr: 67_500_000 })))).status, 200);
+  assert.equal(publish.mock.callCount(), 1);
+});
+
 test('rejects unknown, stale, empty or incompatible packages and invalid requests without delivery', async t => {
   useDestination(t);
   const publish = t.mock.method(global, 'fetch');
   for (const bad of [
     { ...input, phone: '02123456789' },
     { ...input, selection: { ...selection, modules: { crm: 6 } } },
+    { ...input, selection: { ...selection, modules: { core: 1, payroll: 3 } } },
     { ...input, selection: { ...selection, modules: { core: 2 } } },
     { ...input, selection: { ...selection, modules: { core: 1, accounting: 3 } } },
     { ...input, selection: { ...selection, support: 'cip' } },
