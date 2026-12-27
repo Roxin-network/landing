@@ -1,8 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { type CSSProperties, type FormEvent, type ReactNode, useEffect, useRef, useState } from "react";
-import { availableModuleTerms, isPricedModule, moduleDiscountLabel, modulePrice, modules, normalizeMobile, quote, support, termLabel, terms, toman, tomanAmount, updateModuleTerm, type ModuleId, type Selection, type Term } from "./catalog";
+import { type CSSProperties, type FormEvent, useEffect, useRef, useState } from "react";
+import { modulePrice, modules, normalizeMobile, quote, termLabel, terms, toggleModule, toman, tomanAmount, type Selection, type Term } from "./catalog";
 
 const persianDigits = [..."۰۱۲۳۴۵۶۷۸۹"];
 
@@ -83,70 +83,59 @@ function GuideInfo({ id, label, title, summary, href, linkText }: {
   );
 }
 
-function ModuleTerms({ module, term, availableTerms, noteId, onChange }: {
-  module: Extract<(typeof modules)[number], { id: ModuleId }>;
-  term?: Term;
-  availableTerms: readonly Term[];
-  noteId?: string;
-  onChange: (term: Term) => void;
+function ModulePrice({ original, amount }: {
+  original: number;
+  amount: number;
 }) {
-  const last = Math.max(0, availableTerms.length - 1);
-  const displayedTerm = term ?? availableTerms[last] ?? terms[terms.length - 1];
-  const activeIndex = term === undefined ? 0 : terms.indexOf(term);
-  const amount = modulePrice(module, displayedTerm);
-  const original = module.originalPrices[displayedTerm];
   const hasDiscount = original > amount;
-  const price = amount === 0 ? "رایگان" : toman(amount);
 
   return (
-    <div className="r-checkout-terms" style={{
-      "--term-count": terms.length,
-      "--term-range": `${last / terms.length * 100}%`,
-      "--term-progress": `${activeIndex / (terms.length - 1) * 100}%`,
-    } as CSSProperties}>
-      <div className="r-checkout-term-price">
-        {hasDiscount && <del>
-          <span className="r-checkout-sr">قیمت اولیه: </span>
-          <bdi dir="ltr">{tomanAmount(original)}</bdi><span className="r-checkout-sr"> تومان</span>
-        </del>}
-        <strong>
-          {hasDiscount && <span className="r-checkout-sr">قیمت نهایی: </span>}
-          {amount === 0 ? price : <><bdi dir="ltr">{tomanAmount(amount)}</bdi>{" "}<small>تومان</small></>}
-        </strong>
-      </div>
-      <div className="r-checkout-term-rail" aria-hidden="true" />
-      {terms.map((option, index) => (
-        <button type="button" className="r-checkout-term-stop" key={option} style={{ gridColumn: index + 1 }}
-          disabled={!availableTerms.includes(option)} aria-pressed={term === option}
-          aria-label={`${termLabel(option)}، ${module.title}`}
-          data-current={displayedTerm === option} onClick={() => onChange(option)}>
-          <span className="r-checkout-term-tick" aria-hidden="true" />
-          <span>{termLabel(option)}</span>
-        </button>
-      ))}
-      <div className="r-checkout-term-control">
-        <input type="range" name={`term-${module.id}`}
-          min={0} max={last} step={1} value={term === undefined ? last : activeIndex}
-          disabled={availableTerms.length < 2}
-          aria-label={`مدت اشتراک ${module.title}`}
-          aria-describedby={noteId}
-          aria-valuetext={`${termLabel(displayedTerm)}، ${price}${term === undefined ? "، به بسته افزوده نشده" : ""}`}
-          onChange={(event) => {
-            const option = availableTerms[event.currentTarget.valueAsNumber];
-            if (option !== undefined) onChange(option);
-          }}
-          onClick={(event) => {
-            // A click on the preview thumb does not emit a range change.
-            if (term === undefined && event.currentTarget.valueAsNumber === last) onChange(displayedTerm);
-          }} />
-      </div>
+    <div className="r-checkout-term-price">
+      {hasDiscount && <del>
+        <span className="r-checkout-sr">قیمت اولیه: </span>
+        <bdi dir="ltr">{tomanAmount(original)}</bdi><span className="r-checkout-sr"> تومان</span>
+      </del>}
+      <strong>
+        {hasDiscount && <span className="r-checkout-sr">قیمت نهایی: </span>}
+        {amount === 0 ? "رایگان" : <><bdi dir="ltr">{tomanAmount(amount)}</bdi>{" "}<small>تومان</small></>}
+      </strong>
     </div>
   );
 }
 
-export function Checkout({ startFreeAction }: { startFreeAction: ReactNode }) {
-  const [selection, setSelection] = useState<Selection>({ modules: {}, support: "standard" });
-  const [moduleNotice, setModuleNotice] = useState("");
+function PackageTerm({ term, onChange }: { term: Term; onChange: (term: Term) => void }) {
+  const activeIndex = terms.indexOf(term);
+  return (
+    <fieldset className="r-checkout-package-term">
+      <legend>مدت اشتراک</legend>
+      <div className="r-checkout-terms" style={{
+        "--term-count": terms.length,
+        "--term-progress": `${activeIndex / (terms.length - 1) * 100}%`,
+      } as CSSProperties}>
+        <div className="r-checkout-term-rail" aria-hidden="true" />
+        {terms.map((option, index) => (
+          <button type="button" className="r-checkout-term-stop" key={option} style={{ gridColumn: index + 1 }}
+            aria-pressed={term === option} onClick={() => onChange(option)}>
+            <span className="r-checkout-term-tick" aria-hidden="true" />
+            <span>{termLabel(option)}</span>
+          </button>
+        ))}
+        <div className="r-checkout-term-control">
+          <input type="range" name="package-term" min={0} max={terms.length - 1} step={1} value={activeIndex}
+            aria-label="مدت اشتراک بسته" aria-describedby="pricing-package-term-note"
+            aria-valuetext={termLabel(term)}
+            onChange={(event) => {
+              const next = terms[event.currentTarget.valueAsNumber];
+              if (next !== undefined) onChange(next);
+            }} />
+        </div>
+      </div>
+    </fieldset>
+  );
+}
+
+export function Checkout() {
+  const [selection, setSelection] = useState<Selection>({ term: 12, modules: ["core"], support: "standard", baranak: true });
   const [state, setState] = useState<"idle" | "sending" | "sent">("idle");
   const [error, setError] = useState("");
   const [invalid, setInvalid] = useState(false);
@@ -155,16 +144,7 @@ export function Checkout({ startFreeAction }: { startFreeAction: ReactNode }) {
   const opener = useRef<HTMLButtonElement>(null);
   const sending = useRef(false);
   const receipt = quote(selection);
-  const canRequestConsultation = !receipt.needsCore;
-
-  function changeModule(id: ModuleId, term?: Term) {
-    const result = updateModuleTerm(selection.modules, id, term);
-    setSelection({ ...selection, modules: result.selected });
-    const names = result.adjusted.join(" و ");
-    setModuleNotice(!names ? "" : term
-      ? `مدت ${names} به ${termLabel(term)} کاهش یافت.`
-      : `${names} از بسته حذف شد.`);
-  }
+  const hasCore = selection.modules.includes("core");
 
   function open() {
     setError("");
@@ -176,7 +156,7 @@ export function Checkout({ startFreeAction }: { startFreeAction: ReactNode }) {
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (sending.current || !canRequestConsultation) return;
+    if (sending.current) return;
     const phone = normalizeMobile(mobile.current?.value);
     if (!phone) {
       setInvalid(true);
@@ -220,16 +200,12 @@ export function Checkout({ startFreeAction }: { startFreeAction: ReactNode }) {
       <div className="r-checkout-grid">
         <div className="r-checkout-options">
           <section aria-labelledby="pricing-modules-title">
-            <h2 id="pricing-modules-title">ماژول‌ها و مدت اشتراک</h2>
-            <p>{moduleDiscountLabel} تخفیف برای همهٔ اشتراک‌های پولی ماژول‌ها</p>
+            <h2 id="pricing-modules-title">ماژول‌ها</h2>
+            <PackageTerm term={selection.term} onChange={(term) => setSelection((current) => ({ ...current, term }))} />
             {modules.map((module) => {
-              const priced = isPricedModule(module) ? module : null;
-              const term = priced ? selection.modules[priced.id] : undefined;
+              const selected = selection.modules.includes(module.id);
               const isCore = module.id === "core";
-              const availableTerms = priced ? availableModuleTerms(selection.modules, priced.id) : [];
-              const defaultTerm = availableTerms[availableTerms.length - 1];
-              const note = priced && !isCore && !selection.modules.core && "برای انتخاب مدت، ابتدا مدیریت خانهٔ بازی را به بسته اضافه کنید.";
-              const noteId = note ? `pricing-${module.id}-term-note` : undefined;
+              const requiresCore = !isCore && !hasCore;
               return (
                 <article className="r-checkout-card" key={module.id}>
                   <div className="r-checkout-card-head">
@@ -240,22 +216,22 @@ export function Checkout({ startFreeAction }: { startFreeAction: ReactNode }) {
                           title={module.title} summary={module.guideSummary} href={module.guide}
                           linkText={`راهنمای ${module.title}`} />
                       )}
-                      {isCore && <small>ماژول اصلی</small>}
                     </div>
-                    {priced ? <label className="r-checkout-switch">
-                      <input type="checkbox" role="switch" checked={Boolean(term)}
+                    <label className="r-checkout-switch">
+                      <input type="checkbox" role="switch" checked={selected}
                         aria-label={`افزودن ${module.title}`}
-                        aria-describedby={noteId}
-                        disabled={!defaultTerm}
-                        onChange={(event) => changeModule(priced.id, event.currentTarget.checked ? defaultTerm : undefined)} />
-                      {term ? "فعال" : "افزودن"}
-                    </label> : <small>قیمت هنوز اعلام نشده</small>}
+                        aria-describedby={requiresCore ? "pricing-core-note" : undefined}
+                        disabled={requiresCore}
+                        onChange={(event) => {
+                          const enabled = event.currentTarget.checked;
+                          setSelection((current) => toggleModule(current, module.id, enabled));
+                        }} />
+                      {selected ? "فعال" : "افزودن"}
+                    </label>
                   </div>
                   <p className="r-checkout-module-benefit">{module.description}</p>
-                  {note && <p id={noteId} className="r-checkout-term-note">{note}</p>}
-                  {priced && <ModuleTerms module={priced} term={term} availableTerms={availableTerms}
-                    noteId={noteId} onChange={(option) => changeModule(priced.id, option)} />}
-                  {isCore && <div role="status">{moduleNotice && <p className="r-checkout-term-note">{moduleNotice}</p>}</div>}
+                  <ModulePrice original={module.originalPrices[selection.term]} amount={modulePrice(module, selection.term)} />
+                  {isCore && !hasCore && <p id="pricing-core-note" className="r-checkout-term-note">برای انتخاب ماژول‌های دیگر، ابتدا مدیریت خانهٔ بازی را به بسته اضافه کنید.</p>}
                   <details className="r-checkout-disclosure">
                     <summary>امکانات<span className="r-checkout-sr"> {module.title}</span></summary>
                     <div className="r-checkout-feature-body">
@@ -276,21 +252,33 @@ export function Checkout({ startFreeAction }: { startFreeAction: ReactNode }) {
                   summary="خانهٔ بازی‌تان را به خانواده‌ها معرفی کنید و برای برنامه‌های واجد شرایط بلیت آنلاین بفروشید."
                   href="/taranak/online-sales" linkText="راهنمای انتشار و فروش آنلاین" />
               </div>
-              <small>همیشه فعال</small>
+              <label className="r-checkout-switch">
+                <input type="checkbox" role="switch" checked={selection.baranak}
+                  aria-label="افزودن انتشار در بارانک"
+                  onChange={(event) => setSelection({ ...selection, baranak: event.currentTarget.checked })} />
+                {selection.baranak ? "فعال" : "افزودن"}
+              </label>
             </div>
             <p>عضویت رایگان <small className="r-checkout-fee">· ۱۰٪ کارمزد هر فروش</small></p>
             <p>پس از کسر کارمزد، خالص فروش ابتدای ماه بعد به حساب صاحب کسب‌وکار واریز می‌شود. اشتراک مدیریت لازم نیست.</p>
           </section>
           <section aria-labelledby="pricing-support-title">
             <h2 id="pricing-support-title">سطح پشتیبانی</h2>
-            <fieldset className="r-checkout-support">
+            <p id="pricing-support-term">
+              {receipt.supportTerm
+                ? `مدت پشتیبانی: ${termLabel(receipt.supportTerm)}، برابر با مدت اشتراک بسته.`
+                : "برای انتخاب پشتیبانی پولی، ابتدا مدیریت خانهٔ بازی را به بسته اضافه کنید."}
+            </p>
+            <fieldset className="r-checkout-support" aria-describedby="pricing-support-term">
               <legend className="r-checkout-sr">انتخاب سطح پشتیبانی</legend>
-              {support.map((tier) => (
+              {receipt.supportOptions.map((tier) => (
                 <label key={tier.id} data-selected={selection.support === tier.id}>
-                  <input type="radio" name="support" checked={selection.support === tier.id}
+                  <input type="radio" name="support" value={tier.id} checked={selection.support === tier.id}
+                    disabled={tier.price === null}
                     onChange={() => setSelection({ ...selection, support: tier.id })} />
                   <span><strong><bdi>{tier.title}</bdi></strong><small>{tier.details}</small></span>
-                  <span>{tier.price === 0 ? "رایگان" : `${toman(tier.price)} / سال`}</span>
+                  <span>{tier.price === null ? `${toman(tier.annualPrice)} / سال`
+                    : tier.price === 0 ? "رایگان" : toman(tier.price)}</span>
                 </label>
               ))}
             </fieldset>
@@ -310,10 +298,7 @@ export function Checkout({ startFreeAction }: { startFreeAction: ReactNode }) {
             <span>جمع</span>
             <RollingTotal amount={receipt.totalIrr} />
           </p>
-          {receipt.needsCore && <p role="status">مدت ماژول اصلی را افزایش دهید.</p>}
-          {startFreeAction}
-          <button ref={opener} type="button" className="r-button r-secondary" disabled={!canRequestConsultation} onClick={open}>درخواست مشاوره</button>
-          <p className="r-checkout-receipt-note">بدون پرداخت</p>
+          <button ref={opener} type="button" className="r-button r-secondary" onClick={open}>درخواست مشاوره</button>
         </aside>
       </div>
       <dialog ref={dialog} className="r-checkout-dialog" aria-labelledby="pricing-dialog-title"

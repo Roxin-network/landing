@@ -11,7 +11,7 @@ export const metadata = pageMetadata(
 
 export default function PricingPage() {
   const startFreeAction = (
-    <a className="r-button r-primary" href={taranakAppUrl}>شروع رایگان</a>
+    <a className="r-button r-primary" href={taranakAppUrl}>همین الان رایگان امتحان کنید!</a>
   );
 
   return (
@@ -19,11 +19,10 @@ export default function PricingPage() {
       <header className="r-checkout-heading">
         <Link href="/taranak">آشنایی با ترانک</Link>
         <h1>بستهٔ ترانک برای خانهٔ بازی شما</h1>
-        <p>بسته را بسازید و قیمت را ببینید</p>
-        <p>بدون نیاز به تماس، در ترانک ثبت‌نام کنید و مدیریت خانهٔ بازی را ۱ ماه رایگان امتحان کنید.</p>
+        <p>قیمتگذاری شفاف</p>
         {startFreeAction}
       </header>
-      <Checkout startFreeAction={startFreeAction} />
+      <Checkout/>
       <section className="r-checkout-faq" aria-labelledby="pricing-faq-title">
         <h2 id="pricing-faq-title">پرسش‌های متداول</h2>
         <details>

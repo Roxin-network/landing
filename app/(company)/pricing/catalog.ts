@@ -63,86 +63,72 @@ export const modules = [
 ] as const;
 
 type CatalogModule = (typeof modules)[number];
-type PricedModule = Exclude<CatalogModule, { originalPrices: null }>;
-export function isPricedModule(module: CatalogModule): module is PricedModule {
-  return module.originalPrices !== null;
-}
-
-export function modulePrice(module: PricedModule, term: Term) {
+export function modulePrice(module: CatalogModule, term: Term) {
   return module.originalPrices[term] * (100 - moduleDiscountPercent) / 100;
 }
 
-const pricedModules = modules.filter(isPricedModule);
-
 export const support = [
-  { id: "standard", title: "عادی", details: "چت‌بات هوش مصنوعی و رفع خطاهای نرم‌افزار", price: 0 },
-  { id: "gold", title: "طلایی", details: "رفع مشکل حداکثر تا ۱۲ ساعت پس از ثبت تیکت", price: 50_000_000 },
-  { id: "vip", title: "VIP", details: "طبق توافق سطح خدمات، پاسخ اولیه حداکثر تا ۱ ساعت است. زمان رفع مشکل تضمین نمی‌شود.", price: 100_000_000 },
+  { id: "standard", title: "عادی", details: "چت‌بات هوش مصنوعی و رفع خطاهای نرم‌افزار", annualPrice: 0 },
+  { id: "gold", title: "طلایی", details: "رفع مشکل حداکثر تا ۱۲ ساعت پس از ثبت تیکت", annualPrice: 50_000_000 },
+  { id: "vip", title: "VIP", details: "طبق توافق سطح خدمات، پاسخ اولیه حداکثر تا ۱ ساعت است. زمان رفع مشکل تضمین نمی‌شود.", annualPrice: 100_000_000 },
 ] as const;
 
 function findSupport(id: unknown) {
   return support.find((tier) => tier.id === id);
 }
 
-export type ModuleId = PricedModule["id"];
+export type ModuleId = CatalogModule["id"];
 export type Selection = {
-  modules: Partial<Record<ModuleId, Term>>;
+  term: Term;
+  modules: ModuleId[];
   support: (typeof support)[number]["id"];
+  baranak: boolean;
 };
 
-function fitsCoreTerm(term: Term, coreTerm: Term | undefined) {
-  return term <= (coreTerm ?? 0);
-}
-
-export function availableModuleTerms(selected: Selection["modules"], id: ModuleId) {
-  return id === "core" ? terms : terms.filter((term) => fitsCoreTerm(term, selected.core));
-}
-
-export function updateModuleTerm(selected: Selection["modules"], id: ModuleId, term?: Term) {
-  const adjusted: string[] = [];
-  if (id !== "core" && term && !fitsCoreTerm(term, selected.core)) return { selected, adjusted };
-
-  const next = { ...selected };
-  if (term) next[id] = term;
-  else delete next[id];
-
-  if (id === "core") {
-    for (const module of pricedModules) {
-      const currentTerm = next[module.id];
-      if (module.id === "core" || !currentTerm || fitsCoreTerm(currentTerm, term)) continue;
-      if (term) next[module.id] = term;
-      else delete next[module.id];
-      adjusted.push(module.title);
-    }
-  }
-  return { selected: next, adjusted };
+export function toggleModule(selection: Selection, id: ModuleId, enabled: boolean): Selection {
+  if (enabled === selection.modules.includes(id)) return selection;
+  if (id === "core" && !enabled) return { ...selection, modules: [], support: "standard" };
+  if (id !== "core" && !selection.modules.includes("core")) return selection;
+  return {
+    ...selection,
+    modules: enabled ? [...selection.modules, id] : selection.modules.filter((module) => module !== id),
+  };
 }
 
 const numberFa = new Intl.NumberFormat("fa-IR", { maximumFractionDigits: 1 });
-export const moduleDiscountLabel = `${numberFa.format(moduleDiscountPercent)}٪`;
 export const tomanAmount = (irr: number) => numberFa.format(irr / 10);
 export const toman = (irr: number) => `${tomanAmount(irr)} تومان`;
 export const termLabel = (term: Term) => `${numberFa.format(term)} ماه`;
 
 export function quote(selection: Selection) {
-  const lines = pricedModules.flatMap((module) => {
-    const term = selection.modules[module.id];
-    return term ? [{ id: module.id, title: module.title, period: termLabel(term), price: modulePrice(module, term) }] : [];
-  });
-  const tier = findSupport(selection.support)!;
+  const supportTerm = selection.modules.includes("core") ? selection.term : undefined;
+  const supportOptions = support.map((tier) => ({
+    ...tier,
+    price: tier.annualPrice === 0 ? 0
+      : supportTerm ? Math.round((tier.annualPrice / 10) * supportTerm / 12) * 10 : null,
+  }));
+  const tier = supportOptions.find((option) => option.id === selection.support)!;
+  const lines = modules.filter(({ id }) => selection.modules.includes(id)).map((module) => ({
+    id: module.id, title: module.title, period: termLabel(selection.term), price: modulePrice(module, selection.term),
+  }));
   const items = [
     ...lines,
-    { id: "baranak", title: "انتشار در بارانک", period: "بدون هزینهٔ عضویت", price: 0 },
-    { id: tier.id, title: `پشتیبانی ${tier.title}`, period: tier.price ? "یک سال" : "رایگان", price: tier.price },
+    ...(selection.baranak ? [{
+      id: "baranak", title: "انتشار در بارانک", period: "بدون هزینهٔ عضویت", price: 0,
+    }] : []),
+    ...(tier.price === null ? [] : [{
+      id: tier.id,
+      title: `پشتیبانی ${tier.title}`,
+      period: supportTerm ? termLabel(supportTerm) : "رایگان",
+      price: tier.price,
+    }]),
   ];
   return {
     items,
+    supportTerm,
+    supportOptions,
     supportDetails: tier.details,
     totalIrr: items.reduce((total, item) => total + item.price, 0),
-    needsCore: pricedModules.some(({ id }) => {
-      const term = selection.modules[id];
-      return id !== "core" && term !== undefined && !fitsCoreTerm(term, selection.modules.core);
-    }),
   };
 }
 
@@ -150,15 +136,17 @@ export function parseSelection(value: unknown): Selection | null {
   if (!value || typeof value !== "object" || Array.isArray(value)) return null;
   const input = value as Record<string, unknown>;
   const tier = findSupport(input.support);
-  if (!tier || !input.modules || typeof input.modules !== "object" || Array.isArray(input.modules)) return null;
-  const selected: Selection["modules"] = {};
-  for (const [id, term] of Object.entries(input.modules)) {
-    const module = pricedModules.find((entry) => entry.id === id);
-    const validTerm = terms.find((entry) => entry === term);
-    if (!module || !validTerm) return null;
-    selected[module.id] = validTerm;
+  const term = terms.find((entry) => entry === input.term);
+  if (!tier || !term || !Array.isArray(input.modules)) return null;
+  if (input.baranak !== undefined && typeof input.baranak !== "boolean") return null;
+  const selected: ModuleId[] = [];
+  for (const id of input.modules) {
+    const module = modules.find((entry) => entry.id === id);
+    if (!module || selected.includes(module.id)) return null;
+    selected.push(module.id);
   }
-  return { modules: selected, support: tier.id };
+  if (!selected.includes("core") && (selected.length > 0 || tier.annualPrice > 0)) return null;
+  return { term, modules: selected, support: tier.id, baranak: input.baranak !== false };
 }
 
 export function normalizeMobile(input: unknown) {
