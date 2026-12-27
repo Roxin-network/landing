@@ -79,9 +79,9 @@ export function TaranakFeaturePage({
             <h3>مدیریت کسب‌وکار: ۱ ماه رایگان</h3>
             <p>
               پس از ۱ ماه، برای ادامهٔ مدیریت اشتراک لازم است.
-              هزینه بر اساس ماژول‌ها، مدت اشتراک و سطح پشتیبانی محاسبه می‌شود.
+              امکانات و قیمت را می‌توانید در صفحهٔ طرح‌های ترانک مقایسه کنید.
             </p>
-            <Link className="taranak-guide-link" href="/pricing">انتخاب ماژول و مشاهدهٔ هزینه</Link>
+            <Link className="taranak-guide-link" href="/pricing">مقایسهٔ طرح‌های ترانک</Link>
           </div>
         </section>
         <aside className="t-guide-related" aria-labelledby="guide-related-title">

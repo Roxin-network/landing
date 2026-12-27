@@ -1,4 +1,4 @@
-import { normalizeMobile, parseSelection, quote, toman } from "../../(company)/pricing/catalog";
+import { findPlan, normalizeMobile, toman } from "../../(company)/pricing/catalog";
 
 const reply = (status: number) => Response.json({ ok: status === 200 }, {
   status,
@@ -38,10 +38,10 @@ export async function POST(request: Request) {
   if (!input || typeof input !== "object" || Array.isArray(input)) return reply(400);
   const fields = input as Record<string, unknown>;
   const phone = normalizeMobile(fields.phone);
-  const selection = parseSelection(fields.selection);
-  if (!phone || !selection || !Number.isSafeInteger(fields.totalIrr)) return reply(400);
-  const receipt = quote(selection);
-  if (receipt.totalIrr !== fields.totalIrr) return reply(409);
+  const plan = findPlan(fields.planId);
+  if (!phone || !plan || plan.id === "free" ||
+      (fields.totalIrr !== null && !Number.isSafeInteger(fields.totalIrr))) return reply(400);
+  if (plan.totalIrr !== fields.totalIrr) return reply(409);
 
   const token = process.env.PRICING_NTFY_TOKEN?.trim();
   const destination = URL.parse(process.env.PRICING_NTFY_URL?.trim() ?? "");
@@ -67,10 +67,8 @@ export async function POST(request: Request) {
       },
       body: [
         `شمارهٔ تماس: ${phone}`,
-        ...receipt.items.map((item) => `${item.title} (${item.period}): ${toman(item.price)}`),
-        `جزئیات پشتیبانی: ${receipt.supportDetails}`,
-        `جمع بسته: ${toman(receipt.totalIrr)}`,
-        ...(selection.baranak ? ["بارانک: ۱۰٪ کارمزد هر فروش، خارج از جمع بسته"] : []),
+        `طرح: ${plan.title}`,
+        `قیمت طرح: ${plan.totalIrr === null ? "استعلام قیمت" : toman(plan.totalIrr)}`,
       ].join("\n"),
       redirect: "error",
       signal: AbortSignal.timeout(10000),

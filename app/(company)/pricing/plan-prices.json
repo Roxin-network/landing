@@ -1,0 +1,6 @@
+{
+  "free": { "priceIrr": 0, "discount": 0 },
+  "standard": { "priceIrr": null, "discount": 0 },
+  "pro": { "priceIrr": null, "discount": 0 },
+  "lifetime": { "priceIrr": null, "discount": 0 }
+}

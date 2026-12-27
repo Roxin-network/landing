@@ -1,141 +1,60 @@
 "use client";
 
 import Link from "next/link";
-import { type CSSProperties, type FormEvent, useEffect, useRef, useState } from "react";
-import { modulePrice, modules, normalizeMobile, quote, termLabel, terms, toggleModule, toman, tomanAmount, type Selection, type Term } from "./catalog";
+import { type FormEvent, useRef, useState } from "react";
+import { normalizeMobile, plans, toman, type Plan } from "./catalog";
 
-const persianDigits = [..."۰۱۲۳۴۵۶۷۸۹"];
+function PlanFeatures({ plan, index }: { plan: Plan; index: number }) {
+  const dialog = useRef<HTMLDialogElement>(null);
+  const trigger = useRef<HTMLButtonElement>(null);
+  const body = useRef<HTMLDivElement>(null);
+  const id = `plan-features-${plan.id}`;
 
-function RollingDigit({ digit }: { digit: number }) {
-  const column = useRef<HTMLSpanElement>(null);
-  const previousDigit = useRef(digit);
-
-  useEffect(() => {
-    if (previousDigit.current === digit) return;
-    previousDigit.current = digit;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-
-    const bump = column.current?.animate([
-      { transform: "translateY(0) scale(1)" },
-      { transform: "translateY(-2px) scale(1.035)", offset: 0.35 },
-      { transform: "translateY(0) scale(1)" },
-    ], { duration: 500, easing: "ease-out" });
-    return () => bump?.cancel();
-  }, [digit]);
-
-  return (
-    <span ref={column} className="r-checkout-digit">
-      <span className="r-checkout-digit-strip" style={{ transform: `translateY(-${digit * 10}%)` }}>
-        {persianDigits.map((value) => <span key={value}>{value}</span>)}
-      </span>
-    </span>
-  );
-}
-
-function RollingTotal({ amount }: { amount: number }) {
-  const formatted = tomanAmount(amount);
-  return (
-    <strong className="r-checkout-total-amount">
-      <span className="r-checkout-sr">{toman(amount)}</span>
-      <span aria-hidden="true">
-        <bdi dir="ltr" className="r-checkout-total-digits">
-          {[...formatted].map((character, index) => {
-            const digit = persianDigits.indexOf(character);
-            // Anchor the columns at the units end when a digit or separator is added.
-            const column = formatted.length - index;
-            return digit === -1
-              ? <span key={column}>{character}</span>
-              : <RollingDigit key={amount === 0 ? "zero" : column} digit={digit} />;
-          })}
-        </bdi>{" "}تومان
-      </span>
-    </strong>
-  );
-}
-
-function GuideInfo({ id, label, title, summary, href, linkText }: {
-  id: string;
-  label: string;
-  title: string;
-  summary: string;
-  href: string;
-  linkText: string;
-}) {
   return (
     <>
-      <button type="button" className="r-checkout-info-button" popoverTarget={id} aria-label={label}>
-        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round">
-          <circle cx="12" cy="12" r="9" />
-          <path d="M12 11.5v5m0-9h.01" />
-        </svg>
+      <button ref={trigger} type="button" className="r-plan-features-trigger" aria-haspopup="dialog"
+        aria-controls={id} onClick={() => {
+          dialog.current?.showModal();
+          if (body.current) body.current.scrollTop = 0;
+        }}>
+        همهٔ امکانات<span className="r-pricing-sr"> طرح {plan.title}</span>
       </button>
-      <div className="r-checkout-info" id={id} popover="auto" role="group" aria-labelledby={`${id}-title`}>
-        <h3 id={`${id}-title`}>{title}</h3>
-        <p>{summary}</p>
-        <Link href={href} target="_blank" rel="noopener noreferrer">
-          {linkText}<span className="r-checkout-sr"> (باز شدن در زبانهٔ جدید)</span>
-          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-            <path d="M13 5h6v6m0-6-9 9m7-1v6H5V7h6" />
-          </svg>
-        </Link>
-      </div>
+      <dialog id={id} ref={dialog} className="r-pricing-dialog r-plan-features-dialog"
+        aria-labelledby={`${id}-title`} onClose={() => trigger.current?.focus()}>
+        <div className="r-pricing-dialog-head">
+          <h2 id={`${id}-title`}>امکانات طرح {plan.title}</h2>
+          <button type="button" className="r-pricing-close" aria-label="بستن" onClick={() => dialog.current?.close()}>×</button>
+        </div>
+        <div ref={body} className="r-plan-feature-scroll" tabIndex={0}>
+          {plans.slice(0, index + 1).filter((tier) => tier.features.length > 0).map((tier) => (
+            <section key={tier.id}>
+              <h3>{tier.title}</h3>
+              <ul className="r-plan-feature-grid">
+                {tier.features.map((feature) => <li key={feature}>{feature}</li>)}
+              </ul>
+            </section>
+          ))}
+          {plan.id === "lifetime" && plan.features.length === 0 && <p>جزئیات امکانات اختصاصی هنوز اعلام نشده است.</p>}
+        </div>
+      </dialog>
     </>
   );
 }
 
-function ModulePrice({ original, amount }: {
-  original: number;
-  amount: number;
-}) {
-  const hasDiscount = original > amount;
-
+function PlanPrice({ plan }: { plan: Plan }) {
+  const { originalIrr, totalIrr } = plan;
   return (
-    <div className="r-checkout-term-price">
-      {hasDiscount && <del>
-        <span className="r-checkout-sr">قیمت اولیه: </span>
-        <bdi dir="ltr">{tomanAmount(original)}</bdi><span className="r-checkout-sr"> تومان</span>
-      </del>}
-      <strong>
-        {hasDiscount && <span className="r-checkout-sr">قیمت نهایی: </span>}
-        {amount === 0 ? "رایگان" : <><bdi dir="ltr">{tomanAmount(amount)}</bdi>{" "}<small>تومان</small></>}
-      </strong>
-    </div>
-  );
-}
-
-function PackageTerm({ term, onChange }: { term: Term; onChange: (term: Term) => void }) {
-  const activeIndex = terms.indexOf(term);
-  return (
-    <fieldset className="r-checkout-package-term">
-      <legend>مدت اشتراک</legend>
-      <div className="r-checkout-terms" style={{
-        "--term-count": terms.length,
-        "--term-progress": `${activeIndex / (terms.length - 1) * 100}%`,
-      } as CSSProperties}>
-        <div className="r-checkout-term-rail" aria-hidden="true" />
-        {terms.map((option, index) => (
-          <button type="button" className="r-checkout-term-stop" key={option} style={{ gridColumn: index + 1 }}
-            aria-pressed={term === option} onClick={() => onChange(option)}>
-            <span className="r-checkout-term-tick" aria-hidden="true" />
-            <span>{termLabel(option)}</span>
-          </button>
-        ))}
-        <div className="r-checkout-term-control">
-          <input type="range" name="package-term" min={0} max={terms.length - 1} step={1} value={activeIndex}
-            aria-label="مدت اشتراک بسته" aria-describedby="pricing-package-term-note"
-            aria-valuetext={termLabel(term)}
-            onChange={(event) => {
-              const next = terms[event.currentTarget.valueAsNumber];
-              if (next !== undefined) onChange(next);
-            }} />
-        </div>
-      </div>
-    </fieldset>
+    <p className="r-plan-price">
+      {originalIrr !== null && totalIrr !== null && originalIrr > totalIrr && (
+        <del><span className="r-pricing-sr">قیمت اولیه: </span>{toman(originalIrr)}</del>
+      )}
+      <strong>{totalIrr === null ? "استعلام قیمت" : totalIrr === 0 ? "رایگان" : toman(totalIrr)}</strong>
+    </p>
   );
 }
 
 export function Checkout() {
-  const [selection, setSelection] = useState<Selection>({ term: 12, modules: ["core"], support: "standard", baranak: true });
+  const [selected, setSelected] = useState<Plan | null>(null);
   const [state, setState] = useState<"idle" | "sending" | "sent">("idle");
   const [error, setError] = useState("");
   const [invalid, setInvalid] = useState(false);
@@ -143,10 +62,10 @@ export function Checkout() {
   const mobile = useRef<HTMLInputElement>(null);
   const opener = useRef<HTMLButtonElement>(null);
   const sending = useRef(false);
-  const receipt = quote(selection);
-  const hasCore = selection.modules.includes("core");
 
-  function open() {
+  function open(plan: Plan, trigger: HTMLButtonElement) {
+    opener.current = trigger;
+    setSelected(plan);
     setError("");
     setInvalid(false);
     setState("idle");
@@ -156,7 +75,7 @@ export function Checkout() {
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (sending.current) return;
+    if (!selected || sending.current) return;
     const phone = normalizeMobile(mobile.current?.value);
     if (!phone) {
       setInvalid(true);
@@ -171,12 +90,12 @@ export function Checkout() {
       const response = await fetch("/api/pricing-interest", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ phone, selection, totalIrr: receipt.totalIrr }),
+        body: JSON.stringify({ phone, planId: selected.id, totalIrr: selected.totalIrr }),
         signal: AbortSignal.timeout(15000),
       });
       if (!response.ok) {
         setError(response.status === 409
-          ? "قیمت بسته تغییر کرده است. صفحه را تازه کنید و قیمت جدید را بررسی کنید."
+          ? "قیمت طرح تغییر کرده است. صفحه را تازه کنید و قیمت جدید را بررسی کنید."
           : "ارسال درخواست تأیید نشد. کمی بعد دوباره تلاش کنید.");
         setState("idle");
         return;
@@ -193,127 +112,47 @@ export function Checkout() {
 
   return (
     <>
-      <a className="r-checkout-mobile-total" href="#pricing-receipt">
-        <span>خلاصهٔ بسته</span>
-        <RollingTotal amount={receipt.totalIrr} />
-      </a>
-      <div className="r-checkout-grid">
-        <div className="r-checkout-options">
-          <section aria-labelledby="pricing-modules-title">
-            <h2 id="pricing-modules-title">ماژول‌ها</h2>
-            <PackageTerm term={selection.term} onChange={(term) => setSelection((current) => ({ ...current, term }))} />
-            {modules.map((module) => {
-              const selected = selection.modules.includes(module.id);
-              const isCore = module.id === "core";
-              const requiresCore = !isCore && !hasCore;
-              return (
-                <article className="r-checkout-card" key={module.id}>
-                  <div className="r-checkout-card-head">
-                    <div className="r-checkout-module-heading">
-                      <h3>{module.title}</h3>
-                      {"guide" in module && (
-                        <GuideInfo id={`pricing-${module.id}-info`} label={`دربارهٔ ${module.title}`}
-                          title={module.title} summary={module.guideSummary} href={module.guide}
-                          linkText={`راهنمای ${module.title}`} />
-                      )}
-                    </div>
-                    <label className="r-checkout-switch">
-                      <input type="checkbox" role="switch" checked={selected}
-                        aria-label={`افزودن ${module.title}`}
-                        aria-describedby={requiresCore ? "pricing-core-note" : undefined}
-                        disabled={requiresCore}
-                        onChange={(event) => {
-                          const enabled = event.currentTarget.checked;
-                          setSelection((current) => toggleModule(current, module.id, enabled));
-                        }} />
-                      {selected ? "فعال" : "افزودن"}
-                    </label>
-                  </div>
-                  <p className="r-checkout-module-benefit">{module.description}</p>
-                  <ModulePrice original={module.originalPrices[selection.term]} amount={modulePrice(module, selection.term)} />
-                  {isCore && !hasCore && <p id="pricing-core-note" className="r-checkout-term-note">برای انتخاب ماژول‌های دیگر، ابتدا مدیریت خانهٔ بازی را به بسته اضافه کنید.</p>}
-                  <details className="r-checkout-disclosure">
-                    <summary>امکانات<span className="r-checkout-sr"> {module.title}</span></summary>
-                    <div className="r-checkout-feature-body">
-                      <ul className="r-checkout-features">
-                        {module.features.map((action) => <li key={action}>{action}</li>)}
-                      </ul>
-                    </div>
-                  </details>
-                </article>
-              );
-            })}
-          </section>
-          <section aria-labelledby="pricing-baranak-title" className="r-checkout-card">
-            <div className="r-checkout-card-head">
-              <div className="r-checkout-baranak-heading">
-                <h2 id="pricing-baranak-title">انتشار در بارانک</h2>
-                <GuideInfo id="pricing-baranak-info" label="دربارهٔ انتشار در بارانک" title="فروش آنلاین در بارانک"
-                  summary="خانهٔ بازی‌تان را به خانواده‌ها معرفی کنید و برای برنامه‌های واجد شرایط بلیت آنلاین بفروشید."
-                  href="/taranak/online-sales" linkText="راهنمای انتشار و فروش آنلاین" />
+      <section aria-labelledby="pricing-plans-title">
+        <h2 id="pricing-plans-title">مقایسهٔ طرح‌ها</h2>
+        <div className="r-plan-grid">
+          {plans.map((plan, index) => (
+            <article key={plan.id} className="r-plan-card" id={`plan-${plan.id}`} aria-labelledby={`plan-title-${plan.id}`}>
+              <h3 id={`plan-title-${plan.id}`}>{plan.title}</h3>
+              <PlanPrice plan={plan} />
+              <div className="r-plan-benefits">
+                {plan.id === "lifetime" && <p>دسترسی مادام‌العمر به همهٔ امکانات ترانک</p>}
+                {plan.previousTitle && <p className="r-plan-inherits">
+                  همهٔ امکانات طرح {plan.previousTitle}{plan.features.length > 0 ? "، به‌علاوه:" : ""}
+                </p>}
+                {plan.features.length > 0 && <ul>
+                  {plan.features.slice(0, 3).map((feature) => <li key={feature}>{feature}</li>)}
+                </ul>}
+                {plan.id === "lifetime" && plan.features.length === 0 && <p>جزئیات امکانات اختصاصی هنوز اعلام نشده است.</p>}
+                <PlanFeatures plan={plan} index={index} />
               </div>
-              <label className="r-checkout-switch">
-                <input type="checkbox" role="switch" checked={selection.baranak}
-                  aria-label="افزودن انتشار در بارانک"
-                  onChange={(event) => setSelection({ ...selection, baranak: event.currentTarget.checked })} />
-                {selection.baranak ? "فعال" : "افزودن"}
-              </label>
-            </div>
-            <p>عضویت رایگان <small className="r-checkout-fee">· ۱۰٪ کارمزد هر فروش</small></p>
-            <p>پس از کسر کارمزد، خالص فروش ابتدای ماه بعد به حساب صاحب کسب‌وکار واریز می‌شود. اشتراک مدیریت لازم نیست.</p>
-          </section>
-          <section aria-labelledby="pricing-support-title">
-            <h2 id="pricing-support-title">سطح پشتیبانی</h2>
-            <p id="pricing-support-term">
-              {receipt.supportTerm
-                ? `مدت پشتیبانی: ${termLabel(receipt.supportTerm)}، برابر با مدت اشتراک بسته.`
-                : "برای انتخاب پشتیبانی پولی، ابتدا مدیریت خانهٔ بازی را به بسته اضافه کنید."}
-            </p>
-            <fieldset className="r-checkout-support" aria-describedby="pricing-support-term">
-              <legend className="r-checkout-sr">انتخاب سطح پشتیبانی</legend>
-              {receipt.supportOptions.map((tier) => (
-                <label key={tier.id} data-selected={selection.support === tier.id}>
-                  <input type="radio" name="support" value={tier.id} checked={selection.support === tier.id}
-                    disabled={tier.price === null}
-                    onChange={() => setSelection({ ...selection, support: tier.id })} />
-                  <span><strong><bdi>{tier.title}</bdi></strong><small>{tier.details}</small></span>
-                  <span>{tier.price === null ? `${toman(tier.annualPrice)} / سال`
-                    : tier.price === 0 ? "رایگان" : toman(tier.price)}</span>
-                </label>
-              ))}
-            </fieldset>
-          </section>
+              {plan.id === "free"
+                ? <Link className="r-button r-secondary" href="/taranak/online-sales">آشنایی با بارانک</Link>
+                : <button type="button" className="r-button r-secondary" aria-haspopup="dialog"
+                  aria-controls="pricing-consultation" onClick={(event) => open(plan, event.currentTarget)}>
+                  درخواست مشاوره<span className="r-pricing-sr"> طرح {plan.title}</span>
+                </button>}
+            </article>
+          ))}
         </div>
-        <aside className="r-checkout-receipt" id="pricing-receipt" aria-labelledby="pricing-receipt-title" tabIndex={-1}>
-          <h2 id="pricing-receipt-title">خلاصهٔ بسته</h2>
-          <dl>
-            {receipt.items.map((item) => (
-              <div key={item.id}>
-                <dt><bdi>{item.title}</bdi></dt>
-                <dd>{item.id === "baranak" ? "عضویت رایگان" : item.period}</dd>
-              </div>
-            ))}
-          </dl>
-          <p className="r-checkout-total" aria-live="polite" aria-atomic="true">
-            <span>جمع</span>
-            <RollingTotal amount={receipt.totalIrr} />
-          </p>
-          <button ref={opener} type="button" className="r-button r-secondary" onClick={open}>درخواست مشاوره</button>
-        </aside>
-      </div>
-      <dialog ref={dialog} className="r-checkout-dialog" aria-labelledby="pricing-dialog-title"
+      </section>
+      <dialog id="pricing-consultation" ref={dialog} className="r-pricing-dialog" aria-labelledby="pricing-dialog-title"
         onCancel={(event) => { if (sending.current) event.preventDefault(); }}
         onClose={() => {
           if (mobile.current) mobile.current.value = "";
           setState("idle");
           opener.current?.focus();
         }}>
-        <div className="r-checkout-card-head">
-          <h2 id="pricing-dialog-title">درخواست مشاوره دربارهٔ بسته</h2>
-          <button type="button" className="r-checkout-close" aria-label="بستن" disabled={state === "sending"} onClick={() => dialog.current?.close()}>×</button>
+        <div className="r-pricing-dialog-head">
+          <h2 id="pricing-dialog-title">درخواست مشاوره{selected && ` طرح ${selected.title}`}</h2>
+          <button type="button" className="r-pricing-close" aria-label="بستن" disabled={state === "sending"} onClick={() => dialog.current?.close()}>×</button>
         </div>
         <div hidden={state === "sent"}>
-          <p>شمارهٔ موبایل شما همراه بسته به تیم ترانک ارسال می‌شود تا برای مشاوره با شما تماس بگیریم.</p>
+          <p>شمارهٔ موبایل شما همراه نام طرح برای تیم ترانک ارسال می‌شود تا با شما تماس بگیریم.</p>
           <form onSubmit={submit} noValidate aria-busy={state === "sending"}>
             <label htmlFor="pricing-mobile">شمارهٔ موبایل</label>
             <input id="pricing-mobile" ref={mobile} type="tel" dir="ltr" inputMode="tel" autoComplete="tel-national"
@@ -328,7 +167,7 @@ export function Checkout() {
         </div>
         {state === "sent" && <div>
           <p role="status">درخواست شما ثبت شد. برای پیگیری با شما تماس می‌گیریم.</p>
-          <button ref={(button) => { button?.focus(); }} type="button" className="r-button r-secondary" onClick={() => dialog.current?.close()}>بازگشت به بسته</button>
+          <button ref={(button) => { button?.focus(); }} type="button" className="r-button r-secondary" onClick={() => dialog.current?.close()}>بازگشت به طرح‌ها</button>
         </div>}
       </dialog>
     </>

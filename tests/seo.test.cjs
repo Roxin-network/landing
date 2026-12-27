@@ -17,7 +17,7 @@ test('Taranak server content, production discovery and preview indexing safeguar
       'app/(company)/pricing/page.tsx',
       ...taranakRoutes.map(route => `app/taranak/${route}/page.tsx`),
       '--outDir', output, '--module', 'commonjs', '--target', 'es2020',
-      '--jsx', 'react-jsx', '--esModuleInterop', '--skipLibCheck',
+      '--jsx', 'react-jsx', '--esModuleInterop', '--resolveJsonModule', '--skipLibCheck',
     ]);
     const check = `
       const assert = require('node:assert/strict');
@@ -48,7 +48,7 @@ test('Taranak server content, production discovery and preview indexing safeguar
       for (const [, answer] of faq.matchAll(/<details\\b[^>]*>.*?<\\/summary>(.*?)<\\/details>/gs)) {
         assert.ok(answer.replace(/<[^>]*>/g, '').trim().length > 40, 'FAQ answer must be in server HTML');
       }
-      for (const text of ['اتصال اینترنت', 'جمع هزینه را در صفحهٔ قیمت ترانک ببینید', 'ثبت‌نام کنید']) {
+      for (const text of ['اتصال اینترنت', 'امکانات و قیمت طرح‌ها را در صفحهٔ قیمت ترانک مقایسه کنید', 'ثبت‌نام کنید']) {
         assert.ok(faq.includes(text), 'missing buyer qualification: ' + text);
       }
       for (const text of ['عملیات و فروش', 'مشتریان و بسته‌ها', 'انبار و حسابداری', 'شیفت و پرسنل']) {
@@ -63,7 +63,7 @@ test('Taranak server content, production discovery and preview indexing safeguar
       assert.ok(!/<main\\b[^>]*\\bhidden(?:[\\s=>])/.test(html));
       assert.ok(html.indexOf('id="pricing"') < html.indexOf('id="faq"'));
       const hero = html.match(/<section\\b[^>]*aria-labelledby="hero-title"[^>]*>(.*?)<\\/section>/s)[1];
-      for (const text of ['شروع ۱ ماه رایگان', 'مدیریت کسب‌وکار: ۱ ماه رایگان؛ ادامه با اشتراک', 'انتخاب ماژول و مشاهدهٔ هزینه', 'کارمزد هر فروش ۱۰٪']) {
+      for (const text of ['شروع ۱ ماه رایگان', 'مدیریت کسب‌وکار: ۱ ماه رایگان؛ ادامه با اشتراک', 'مقایسهٔ طرح‌های ترانک', 'کارمزد هر فروش ۱۰٪']) {
         assert.ok(hero.includes(text), 'missing trial context: ' + text);
       }
       const shortcuts = html.match(/<nav class="mobile-shortcuts"[^>]*>(.*?)<\\/nav>/s)[1];
@@ -125,89 +125,33 @@ test('Taranak server content, production discovery and preview indexing safeguar
       for (const text of [
         'عضویت رایگان', '۱۰٪ کارمزد هر فروش', '۱ ماه رایگان', 'در این صفحه پرداختی انجام نمی‌شود',
       ]) assert.ok(pricingHtml.includes(text), 'missing public offer detail: ' + text);
-      const moduleFeatures = [...pricingHtml.matchAll(/<details class="r-checkout-disclosure"([^>]*)>.*?<ul class="r-checkout-features">(.*?)<\\/ul>/gs)];
-      const expectedActions = [
-        ['جشن‌های خصوصی و رویدادها', 'تعداد مهمان', 'دریافت شهریه', 'پروندهٔ مشتریان', 'ساعت کاری و تنظیمات پایه'],
-        ['با طرف حساب تسویه کنید', 'انتقال وجه', 'حساب تسویه', 'اعلان‌های حسابداری', 'اصلاح سند'],
-        ['موجودی کالا', 'فاکتور خرید', 'تخفیف', 'سوابق فاکتورهای خرید و فروش', 'برگشت کالا'],
-        ['فایل اکسل', 'اضافه‌کاری و مرخصی', 'فرمول هر کارمند', 'فیش حقوقی و ریز محاسبات', 'ماندهٔ حقوق'],
-      ];
-      assert.equal(moduleFeatures.length, expectedActions.length);
-      for (const [index, [, attributes, actions]] of moduleFeatures.entries()) {
-        assert.ok(!attributes.includes('open'), 'module features start collapsed');
-        for (const action of expectedActions[index]) assert.ok(actions.includes(action), 'missing module action: ' + action);
+      const { discountedPrice, plans, toman } = require('./(company)/pricing/catalog.js');
+      const cards = [...pricingHtml.matchAll(/<article class="r-plan-card" id="plan-([a-z]+)"[^>]*>(.*?)<\\/article>/gs)];
+      assert.deepEqual(cards.map(([, id]) => id), ['free', 'standard', 'pro', 'lifetime']);
+      assert.doesNotMatch(pricingHtml, /role="switch"|type="range"/, 'plans replace the configurator');
+      for (const [index, [, id, card]] of cards.entries()) {
+        const plan = plans[index];
+        assert.ok(card.includes('>' + plan.title + '</h3>'));
+        const price = plan.totalIrr === null ? 'استعلام قیمت' : plan.totalIrr === 0 ? 'رایگان' : toman(plan.totalIrr);
+        assert.ok(card.includes('<strong>' + price + '</strong>'));
+        assert.equal(card.includes('<del>'), plan.originalIrr !== null && plan.originalIrr > plan.totalIrr);
+        if (index > 0) assert.ok(card.includes('همهٔ امکانات طرح ' + plans[index - 1].title));
+        assert.equal(card.includes('aria-controls="pricing-consultation"'), index > 0);
+        const dialogId = 'plan-features-' + id;
+        assert.ok(card.includes('aria-haspopup="dialog" aria-controls="' + dialogId + '"'));
+        const details = card.split('<dialog id="' + dialogId + '"')[1].split('</dialog>')[0];
+        assert.ok(details.includes('aria-labelledby="' + dialogId + '-title"'));
+        const included = plans.slice(0, index + 1).flatMap(({ features }) => features);
+        assert.equal((details.match(/<li>/g) ?? []).length, included.length, 'feature modal includes each preceding tier once');
       }
-      const termPicker = [...pricingHtml.matchAll(/<fieldset class="r-checkout-package-term"[^>]*>(.*?)<\\/fieldset>/gs)];
-      assert.equal(termPicker.length, 1, 'one duration picker for the entire package');
-      assert.ok(termPicker[0].index < pricingHtml.indexOf('<article class="r-checkout-card">'));
-      const sliders = pricingHtml.match(/<input\\b[^>]*type="range"[^>]*>/g) ?? [];
-      assert.equal(sliders.length, 1);
-      assert.ok(termPicker[0][1].includes(sliders[0]));
-      assert.ok(sliders[0].includes('name="package-term"') && sliders[0].includes('aria-valuetext="۱۲ ماه"'));
-      const stops = [...termPicker[0][1].matchAll(/<button\\b[^>]*aria-pressed="(true|false)"[^>]*>.*?<span>([^<]+)<\\/span><\\/button>/g)];
-      assert.deepEqual(stops.map(([, , label]) => label), ['۱ ماه', '۳ ماه', '۶ ماه', '۱۲ ماه']);
-      for (const [index, [, selected]] of stops.entries()) {
-        assert.equal(selected === 'true', index === 3);
-      }
-      assert.ok(!pricingHtml.includes('۳۰٪ تخفیف برای همهٔ اشتراک‌های پولی ماژول‌ها'));
-      const moduleSwitches = [...pricingHtml.matchAll(/<article class="r-checkout-card">.*?(<input[^>]*role="switch"[^>]*>).*?<\\/article>/gs)];
-      assert.equal(moduleSwitches.length, expectedActions.length);
-      for (const [index, [, control]] of moduleSwitches.entries()) {
-        assert.equal(control.includes('checked=""'), index === 0, 'only the main module is selected by default');
-        assert.ok(!control.includes('disabled=""'), 'modules can be toggled with the default selection');
-      }
-      const receipt = pricingHtml.match(/<aside\\b[^>]*id="pricing-receipt"[^>]*>(.*?)<\\/aside>/s)[1];
-      assert.match(receipt, /<dt><bdi>مدیریت خانهٔ بازی<\\/bdi><\\/dt><dd>۱۲ ماه<\\/dd>/);
-      assert.match(receipt, /<dt><bdi>انتشار در بارانک<\\/bdi><\\/dt><dd>عضویت رایگان<\\/dd>/);
-      assert.match(receipt, /<dt><bdi>پشتیبانی عادی<\\/bdi><\\/dt><dd>۱۲ ماه<\\/dd>/);
-      assert.match(receipt, /<button[^>]+class="r-button r-secondary"[^>]*>درخواست مشاوره<\\/button>/);
-      assert.match(pricingHtml, /id="pricing-dialog-title">درخواست مشاوره دربارهٔ بسته<\\/h2>/);
-      assert.match(receipt, /class="r-checkout-total" aria-live="polite" aria-atomic="true">.*?<span class="r-checkout-sr">۳٬۰۸۰٬۰۰۰ تومان<\\/span><span aria-hidden="true">/);
-      assert.match(pricingHtml, /class="r-checkout-mobile-total" href="#pricing-receipt">.*?<span class="r-checkout-sr">۳٬۰۸۰٬۰۰۰ تومان<\\/span><span aria-hidden="true">/);
-      const baranak = pricingHtml.match(/<section\\b[^>]*aria-labelledby="pricing-baranak-title"[^>]*>(.*?)<\\/section>/s)[1];
-      const baranakSwitch = baranak.match(/<input[^>]*role="switch"[^>]*>/)[0];
-      assert.ok(baranakSwitch.includes('checked=""') && !baranakSwitch.includes('disabled=""'),
-        'Baranak is selected by default and can be turned off');
-      assert.match(baranak, /<button[^>]*popovertarget="pricing-baranak-info"[^>]*aria-label="دربارهٔ انتشار در بارانک"/i);
-      assert.match(baranak, /id="pricing-baranak-info" popover="auto"/);
-      assert.match(baranak, /target="_blank"[^>]*rel="noopener noreferrer"[^>]*href="\\/taranak\\/online-sales"/);
-      for (const [id, route] of [['core', '/taranak/admission'], ['accounting', '/taranak/accounting']]) {
-        assert.ok(pricingHtml.includes('popoverTarget="pricing-' + id + '-info"'));
-        const popup = pricingHtml.split('id="pricing-' + id + '-info" popover="auto"')[1].split('</div>')[0];
-        assert.ok(popup.includes('<p>'), 'guide should summarize the module before opening a new tab');
-        assert.ok(popup.includes('target="_blank" rel="noopener noreferrer" href="' + route + '"'));
-      }
-      const priceRows = [...pricingHtml.matchAll(/<div class="r-checkout-term-price">(.*?)<\\/div>/gs)].map(([, row]) => row);
-      const expectedPrices = [
-        ['۴٬۴۰۰٬۰۰۰', '۳٬۰۸۰٬۰۰۰'],
-        ['۲٬۴۰۰٬۰۰۰', '۱٬۶۸۰٬۰۰۰'],
-        ['۵٬۴۵۰٬۰۰۰', '۳٬۸۱۵٬۰۰۰'],
-        ['۲۵٬۰۰۰٬۰۰۰', '۱۷٬۵۰۰٬۰۰۰'],
-      ];
-      assert.equal(priceRows.length, expectedPrices.length, 'one price row per module at the default term');
-      for (const [index, [original, discounted]] of expectedPrices.entries()) {
-        const [listPrice, finalPrice] = priceRows[index].split('</del><strong>');
-        assert.ok(listPrice.startsWith('<del>') && listPrice.includes(original + '</bdi>'));
-        assert.ok(finalPrice?.includes(discounted + '</bdi> <small>تومان</small>'));
-      }
-      const support = pricingHtml.match(/<section\\b[^>]*aria-labelledby="pricing-support-title"[^>]*>(.*?)<\\/section>/s)[1];
-      const tiers = [...support.matchAll(/<label\\b[^>]*>(.*?)<\\/label>/gs)].map(([, tier]) => tier);
-      const expected = [
-        ['عادی', 'چت‌بات هوش مصنوعی و رفع خطاهای نرم‌افزار', 'رایگان'],
-        ['طلایی', 'رفع مشکل حداکثر تا ۱۲ ساعت پس از ثبت تیکت', '۵٬۰۰۰٬۰۰۰ تومان'],
-        ['VIP', 'پاسخ اولیه حداکثر تا ۱ ساعت است. زمان رفع مشکل تضمین نمی‌شود.', '۱۰٬۰۰۰٬۰۰۰ تومان'],
-      ];
-      assert.equal(tiers.length, expected.length);
-      assert.ok(support.includes('مدت پشتیبانی: ۱۲ ماه'));
-      for (const [index, [tier, details, price]] of expected.entries()) {
-        assert.ok(tiers[index].includes('<bdi>' + tier + '</bdi>'));
-        assert.ok(tiers[index].includes(details));
-        assert.ok(tiers[index].includes('<span>' + price + '</span>'));
-        assert.ok(!tiers[index].includes('disabled=""'), 'paid support is available with the main module selected');
-      }
-      for (const target of ['/taranak', '/taranak/admission', '/taranak/accounting', '/taranak/online-sales', '#pricing-receipt']) {
-        assert.ok(pricingHtml.includes('href="' + target + '"'), 'missing pricing destination: ' + target);
-      }
+      assert.ok(cards[0][2].includes('href="/taranak/online-sales"'));
+      assert.ok(pricingHtml.includes('href="/taranak"'));
+      const standard = plans[1];
+      plans[1] = { ...standard, originalIrr: 10000000, totalIrr: discountedPrice(10000000, 0.15) };
+      const pricedHtml = renderToStaticMarkup(createElement(pricingPage.default));
+      plans[1] = standard;
+      const pricedCard = pricedHtml.split('id="plan-standard"')[1].split('</article>')[0];
+      assert.match(pricedCard, /<del>.*?۱٬۰۰۰٬۰۰۰ تومان<\\/del><strong>۸۵۰٬۰۰۰ تومان<\\/strong>/);
       const pricingFaq = pricingHtml.match(/<section\\b[^>]*aria-labelledby="pricing-faq-title"[^>]*>(.*?)<\\/section>/s)[1];
       assert.equal((pricingFaq.match(/<details\\b/g) || []).length, 4);
       for (const [, answer] of pricingFaq.matchAll(/<details\\b[^>]*>.*?<\\/summary>(.*?)<\\/details>/gs)) {
