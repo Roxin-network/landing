@@ -21,7 +21,7 @@
   font-size: clamp(1.75rem, 3.6vw, 2.75rem);
   text-wrap: initial;
 }
-.r-checkout-heading > a {
+.r-checkout-heading > a:not(.r-button) {
   font-size: .875rem;
 }
 .r-checkout-page h2 {
@@ -30,7 +30,7 @@
 .r-checkout-page h3 {
   font-size: 1.125rem;
 }
-.r-checkout-page a:not(.r-checkout-mobile-total) {
+.r-checkout-page a:not(.r-checkout-mobile-total, .r-button) {
   color: var(--r-ink);
   text-decoration: underline;
   text-underline-offset: 4px;
@@ -586,6 +586,9 @@
 .r-checkout-page .r-button {
   font-weight: 600;
   transition: background-color var(--checkout-motion), border-color var(--checkout-motion);
+}
+.r-checkout-receipt > .r-button + .r-button {
+  margin-block-start: 8px;
 }
 .r-checkout-receipt > .r-button + p {
   margin-block: 8px 0;

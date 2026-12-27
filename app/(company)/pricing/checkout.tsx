@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { type CSSProperties, type FormEvent, useEffect, useRef, useState } from "react";
+import { type CSSProperties, type FormEvent, type ReactNode, useEffect, useRef, useState } from "react";
 import { availableModuleTerms, isPricedModule, moduleDiscountLabel, modulePrice, modules, normalizeMobile, quote, support, termLabel, terms, toman, tomanAmount, updateModuleTerm, type ModuleId, type Selection, type Term } from "./catalog";
 
 const persianDigits = [..."۰۱۲۳۴۵۶۷۸۹"];
@@ -144,7 +144,7 @@ function ModuleTerms({ module, term, availableTerms, noteId, onChange }: {
   );
 }
 
-export function Checkout() {
+export function Checkout({ startFreeAction }: { startFreeAction: ReactNode }) {
   const [selection, setSelection] = useState<Selection>({ modules: {}, support: "standard" });
   const [moduleNotice, setModuleNotice] = useState("");
   const [state, setState] = useState<"idle" | "sending" | "sent">("idle");
@@ -155,7 +155,7 @@ export function Checkout() {
   const opener = useRef<HTMLButtonElement>(null);
   const sending = useRef(false);
   const receipt = quote(selection);
-  const canRegister = !receipt.needsCore;
+  const canRequestConsultation = !receipt.needsCore;
 
   function changeModule(id: ModuleId, term?: Term) {
     const result = updateModuleTerm(selection.modules, id, term);
@@ -176,7 +176,7 @@ export function Checkout() {
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (sending.current || !canRegister) return;
+    if (sending.current || !canRequestConsultation) return;
     const phone = normalizeMobile(mobile.current?.value);
     if (!phone) {
       setInvalid(true);
@@ -311,7 +311,8 @@ export function Checkout() {
             <RollingTotal amount={receipt.totalIrr} />
           </p>
           {receipt.needsCore && <p role="status">مدت ماژول اصلی را افزایش دهید.</p>}
-          <button ref={opener} type="button" className="r-button r-primary" disabled={!canRegister} onClick={open}>درخواست تماس</button>
+          {startFreeAction}
+          <button ref={opener} type="button" className="r-button r-secondary" disabled={!canRequestConsultation} onClick={open}>درخواست مشاوره</button>
           <p className="r-checkout-receipt-note">بدون پرداخت</p>
         </aside>
       </div>
@@ -323,11 +324,11 @@ export function Checkout() {
           opener.current?.focus();
         }}>
         <div className="r-checkout-card-head">
-          <h2 id="pricing-dialog-title">درخواست تماس دربارهٔ بسته</h2>
+          <h2 id="pricing-dialog-title">درخواست مشاوره دربارهٔ بسته</h2>
           <button type="button" className="r-checkout-close" aria-label="بستن" disabled={state === "sending"} onClick={() => dialog.current?.close()}>×</button>
         </div>
         <div hidden={state === "sent"}>
-          <p>شمارهٔ موبایل شما همراه بسته به تیم ترانک ارسال می‌شود تا با شما تماس بگیریم.</p>
+          <p>شمارهٔ موبایل شما همراه بسته به تیم ترانک ارسال می‌شود تا برای مشاوره با شما تماس بگیریم.</p>
           <form onSubmit={submit} noValidate aria-busy={state === "sending"}>
             <label htmlFor="pricing-mobile">شمارهٔ موبایل</label>
             <input id="pricing-mobile" ref={mobile} type="tel" dir="ltr" inputMode="tel" autoComplete="tel-national"

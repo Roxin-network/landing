@@ -106,6 +106,10 @@ test('Taranak server content, production discovery and preview indexing safeguar
       const descriptions = new Set([taranak.metadata.description]);
       const pricingPage = require('./(company)/pricing/page.js');
       const pricingHtml = renderToStaticMarkup(createElement(pricingPage.default));
+      const startFreeLink = '<a class="r-button r-primary" href="https://taranak.app">شروع رایگان</a>';
+      const pricingHeading = pricingHtml.match(/<header class="r-checkout-heading">(.*?)<\\/header>/s)[1];
+      assert.ok(pricingHeading.includes(startFreeLink), 'self-service must be visible before the package builder');
+      assert.ok(pricingHeading.includes('بدون نیاز به تماس، در ترانک ثبت‌نام کنید'));
       assert.equal((pricingHtml.match(/<h1\\b/g) || []).length, 1);
       assert.equal((pricingHtml.match(/<main\\b/g) || []).length, 1);
       assert.ok(pricingHtml.includes('id="main"'), 'company skip link needs its main target');
@@ -152,7 +156,10 @@ test('Taranak server content, production discovery and preview indexing safeguar
       const receipt = pricingHtml.match(/<aside\\b[^>]*id="pricing-receipt"[^>]*>(.*?)<\\/aside>/s)[1];
       assert.match(receipt, /<dt><bdi>انتشار در بارانک<\\/bdi><\\/dt><dd>عضویت رایگان<\\/dd>/);
       assert.match(receipt, /<dt><bdi>پشتیبانی عادی<\\/bdi><\\/dt><dd>رایگان<\\/dd>/);
-      assert.match(receipt, /<button[^>]+class="r-button r-primary"[^>]*>درخواست تماس<\\/button>/);
+      assert.ok(receipt.includes(startFreeLink), 'the package summary must also offer self-service');
+      const consultation = receipt.match(/<button[^>]+class="r-button r-secondary"[^>]*>درخواست مشاوره<\\/button>/);
+      assert.ok(consultation && receipt.indexOf(startFreeLink) < consultation.index, 'consultation must follow the primary CTA');
+      assert.match(pricingHtml, /id="pricing-dialog-title">درخواست مشاوره دربارهٔ بسته<\\/h2>/);
       assert.match(receipt, /class="r-checkout-total" aria-live="polite" aria-atomic="true">.*?<span class="r-checkout-sr">۰ تومان<\\/span><span aria-hidden="true">/);
       assert.match(pricingHtml, /class="r-checkout-mobile-total" href="#pricing-receipt">.*?<span class="r-checkout-sr">۰ تومان<\\/span><span aria-hidden="true">/);
       const baranak = pricingHtml.match(/<section\\b[^>]*aria-labelledby="pricing-baranak-title"[^>]*>(.*?)<\\/section>/s)[1];
