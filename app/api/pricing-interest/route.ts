@@ -43,27 +43,13 @@ export async function POST(request: Request) {
       (fields.totalIrr !== null && !Number.isSafeInteger(fields.totalIrr))) return reply(400);
   if (plan.totalIrr !== fields.totalIrr) return reply(409);
 
-  const token = process.env.PRICING_NTFY_TOKEN?.trim();
-  const destination = URL.parse(process.env.PRICING_NTFY_URL?.trim() ?? "");
-  const validToken = !!token && /^[A-Za-z0-9._~+/-]+=*$/.test(token);
-  const validDestination = !!destination && destination.protocol === "https:" &&
-    /^\/[\w-]+$/.test(destination.pathname) && !destination.username &&
-    !destination.password && !destination.search && !destination.hash;
-  if (!validToken || !validDestination) {
-    console.error("[pricing-interest] Invalid ntfy configuration", {
-      invalidUrl: !validDestination,
-      invalidToken: !validToken,
-    });
-    return reply(503);
-  }
-
   try {
-    const result = await fetch(destination, {
+    const result = await fetch("https://ntfy.sh/taranak", {
       method: "POST",
       headers: {
-        Authorization: `Bearer ${token}`,
         "Content-Type": "text/plain; charset=utf-8",
         Title: "Taranak pricing callback request",
+        Cache: "no",
       },
       body: [
         `شمارهٔ تماس: ${phone}`,

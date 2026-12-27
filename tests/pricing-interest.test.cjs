@@ -32,20 +32,6 @@ function request(body = JSON.stringify(validInput()), headers = {}) {
   });
 }
 
-function useDestination(t, overrides = {}) {
-  const config = {
-    PRICING_NTFY_URL: 'https://notifications.invalid/pricing-leads',
-    PRICING_NTFY_TOKEN: 'test-only',
-    ...overrides,
-  };
-  for (const [key, value] of Object.entries(config)) {
-    const previous = process.env[key];
-    t.after(() => previous === undefined ? delete process.env[key] : process.env[key] = previous);
-    if (value === undefined) delete process.env[key];
-    else process.env[key] = value;
-  }
-}
-
 test('validates and applies fractional discounts in rial', () => {
   assert.equal(catalog.discountedPrice(10_000_000, 0.15), 8_500_000);
   assert.equal(catalog.discountedPrice(101, 0.125), 88);
@@ -67,14 +53,13 @@ test('normalizes local and international mobile numbers, including Persian and A
   }
 });
 
-test('publishes the canonical plan and phone with a server-only credential', async t => {
-  useDestination(t, {
-    PRICING_NTFY_URL: ' https://notifications.invalid/pricing-leads\n',
-    PRICING_NTFY_TOKEN: ' test-only\n',
-  });
+test('publishes the canonical plan and phone to the demo topic without credentials or caching', async t => {
   const publish = t.mock.method(global, 'fetch', async (url, options) => {
-    assert.equal(url.href, 'https://notifications.invalid/pricing-leads');
-    assert.equal(options.headers.Authorization, 'Bearer test-only');
+    assert.equal(url, 'https://ntfy.sh/taranak');
+    assert.equal(options.method, 'POST');
+    const headers = new Headers(options.headers);
+    assert.equal(headers.has('Authorization'), false);
+    assert.equal(headers.get('Cache'), 'no');
     assert.equal(options.redirect, 'error');
     assert.ok(options.signal instanceof AbortSignal);
     assert.match(options.body, /شمارهٔ تماس: 09123456789/);
@@ -99,7 +84,6 @@ test('publishes the canonical plan and phone with a server-only credential', asy
 });
 
 test('rejects unknown plans, Free callbacks, legacy payloads, and malformed requests without delivery', async t => {
-  useDestination(t);
   const publish = t.mock.method(global, 'fetch');
   const input = validInput();
   for (const bad of [
@@ -117,32 +101,7 @@ test('rejects unknown plans, Free callbacks, legacy payloads, and malformed requ
   assert.equal(publish.mock.callCount(), 0);
 });
 
-test('reports invalid configuration without leaking settings or publishing to a fallback', async t => {
-  const publish = t.mock.method(global, 'fetch');
-  const log = t.mock.method(console, 'error', () => {});
-  const cases = [
-    [{ PRICING_NTFY_TOKEN: undefined }, { invalidUrl: false, invalidToken: true }],
-    [{ PRICING_NTFY_TOKEN: 'first\nsecond' }, { invalidUrl: false, invalidToken: true }],
-    [{ PRICING_NTFY_URL: undefined }, { invalidUrl: true, invalidToken: false }],
-    [{ PRICING_NTFY_URL: 'http://notifications.invalid/private' }, { invalidUrl: true, invalidToken: false }],
-  ];
-  for (const [config, diagnostic] of cases) {
-    await t.test(JSON.stringify(diagnostic), async subtest => {
-      useDestination(subtest, config);
-      const result = await POST(request());
-      assert.equal(result.status, 503);
-      assert.deepEqual(await result.json(), { ok: false });
-      assert.deepEqual(log.mock.calls.at(-1).arguments, [
-        '[pricing-interest] Invalid ntfy configuration', diagnostic,
-      ]);
-    });
-  }
-  assert.equal(publish.mock.callCount(), 0);
-  assert.equal(log.mock.callCount(), cases.length);
-});
-
 test('upstream failure never reports success or retries', async t => {
-  useDestination(t);
   const log = t.mock.method(console, 'error', () => {});
   const outcomes = [
     [new Response('private failure', { status: 429 }), 'ntfy rejected publish', { status: 429 }],
