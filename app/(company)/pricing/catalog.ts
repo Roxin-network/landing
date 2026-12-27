@@ -1,11 +1,13 @@
 import features from "./plan-features.json";
 import prices from "./plan-prices.json";
 
+export const managementTrialLabel = "آزمایش یک‌ماههٔ مدیریت ترانک";
+
 const tiers = [
   { id: "free", title: "رایگان" },
-  { id: "standard", title: "استاندارد" },
-  { id: "pro", title: "حرفه‌ای" },
-  { id: "lifetime", title: "مادام‌العمر" },
+  { id: "standard", title: "پایه" },
+  { id: "pro", title: "استاندارد" },
+  { id: "lifetime", title: "حرفه‌ای" },
 ] as const;
 
 export function discountedPrice(priceIrr: number | null, discount: number) {

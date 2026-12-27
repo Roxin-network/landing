@@ -107,8 +107,11 @@ test('Taranak server content, production discovery and preview indexing safeguar
       const pricingPage = require('./(company)/pricing/page.js');
       const pricingHtml = renderToStaticMarkup(createElement(pricingPage.default));
       const pricingHeading = pricingHtml.match(/<header class="r-checkout-heading">(.*?)<\\/header>/s)[1];
-      assert.match(pricingHeading, /<a class="r-button r-primary" href="https:\\/\\/taranak\\.app">[^<]+<\\/a>/,
-        'self-service must be visible before the package builder');
+      assert.match(pricingHeading, /<a class="r-button r-primary" href="https:\\/\\/taranak\\.app">آزمایش یک‌ماههٔ مدیریت ترانک<\\/a>/,
+        'the hero action must name the management trial');
+      assert.match(pricingHeading, /پذیرش، حسابداری و امور پرسنلی خانهٔ بازی را ۱ ماه رایگان امتحان کنید/);
+      assert.match(pricingHeading, /<\\/a><p class="r-checkout-trial-price">پس از دورهٔ آزمایشی: اشتراک سالانه از ۴٬۰۰۰٬۰۰۰ تومان<\\/p>/);
+      assert.doesNotMatch(pricingHeading, /بارانک/, 'the hero focuses on the management trial');
       assert.equal((pricingHtml.match(/<h1\\b/g) || []).length, 1);
       assert.equal((pricingHtml.match(/<main\\b/g) || []).length, 1);
       assert.ok(pricingHtml.includes('id="main"'), 'company skip link needs its main target');
@@ -131,21 +134,50 @@ test('Taranak server content, production discovery and preview indexing safeguar
       assert.doesNotMatch(pricingHtml, /role="switch"|type="range"/, 'plans replace the configurator');
       for (const [index, [, id, card]] of cards.entries()) {
         const plan = plans[index];
-        assert.ok(card.includes('>' + plan.title + '</h3>'));
+        const title = id === 'free' ? 'انتشار و فروش در بارانک' : plan.title;
+        assert.ok(card.includes('>' + title + '</h3>'));
+        assert.ok(!card.includes('۴٬۰۰۰٬۰۰۰ تومان'), 'the annual starting price is not assigned to a tier');
         const price = plan.totalIrr === null ? 'استعلام قیمت' : plan.totalIrr === 0 ? 'رایگان' : toman(plan.totalIrr);
         assert.ok(card.includes('<strong>' + price + '</strong>'));
         assert.equal(card.includes('<del>'), plan.originalIrr !== null && plan.originalIrr > plan.totalIrr);
         if (index > 0) assert.ok(card.includes('همهٔ امکانات طرح ' + plans[index - 1].title));
         assert.equal(card.includes('aria-controls="pricing-consultation"'), index > 0);
-        const dialogId = 'plan-features-' + id;
-        assert.ok(card.includes('aria-haspopup="dialog" aria-controls="' + dialogId + '"'));
-        const details = card.split('<dialog id="' + dialogId + '"')[1].split('</dialog>')[0];
-        assert.ok(details.includes('aria-labelledby="' + dialogId + '-title"'));
-        const included = plans.slice(0, index + 1).flatMap(({ features }) => features);
-        assert.equal((details.match(/<li>/g) ?? []).length, included.length, 'feature modal includes each preceding tier once');
       }
+      assert.deepEqual([...pricingHtml.matchAll(/<dialog id="([^"]+)"/g)].map(([, id]) => id), ['pricing-consultation']);
       assert.ok(cards[0][2].includes('href="/taranak/online-sales"'));
       assert.ok(pricingHtml.includes('href="/taranak"'));
+      const comparison = pricingHtml.split('<section class="r-plan-comparison"')[1].split('</section>')[0];
+      assert.doesNotMatch(pricingHtml, /مادام‌العمر|جزئیات پیشنهادی طرح‌های پایه و استاندارد/);
+      assert.equal((comparison.match(/<table\\b/g) ?? []).length, 1);
+      assert.deepEqual([...comparison.matchAll(/<th scope="col">([^<]+)<\\/th>/g)].map(([, title]) => title),
+        ['امکانات', 'رایگان', 'پایه', 'استاندارد', 'حرفه‌ای']);
+      const groups = [...comparison.matchAll(/<tbody id="(plan-module-[^"]+-rows)"([^>]*)>(.*?)<\\/tbody>/gs)];
+      assert.deepEqual(groups.map(([, id]) => id), ['overview', 'play-center', 'accounting', 'staff'].map(id => 'plan-module-' + id + '-rows'));
+      const featureRows = group => [...group.matchAll(/<tr><th scope="row"><div class="r-plan-comparison-fold"><div><div>([^<]+)<\\/div><\\/div><\\/div><\\/th>(.*?)<\\/tr>/gs)];
+      assert.match(groups[0][2], /data-expanded="true"/);
+      const rows = featureRows(groups[0][3]);
+      assert.deepEqual(rows.map(([, feature]) => feature), plans.flatMap((plan) => plan.features));
+      for (const [, feature, cells] of rows) {
+        const statuses = [...cells.matchAll(/<td>(.*?)<\\/td>/gs)].map(([, cell]) =>
+          cell.includes('class="r-plan-comparison-check"') && cell.includes('در طرح وجود دارد'));
+        const firstTier = plans.findIndex((plan) => plan.features.includes(feature));
+        assert.deepEqual(statuses, plans.map((_, index) => index >= firstTier), feature);
+        assert.equal((cells.match(/ذکر نشده است/g) ?? []).length, firstTier);
+      }
+      assert.match(comparison, /تیک‌های بخش‌های پیشنهادی هنوز نهایی نیستند/);
+      assert.deepEqual(groups.slice(1).map(([, , , group]) => featureRows(group).length), [56, 24, 13]);
+      for (const [, id, attributes, group] of groups.slice(1)) {
+        assert.ok(comparison.includes('aria-expanded="true" aria-controls="' + id + '"'));
+        assert.match(attributes, /data-expanded="true"/);
+        assert.doesNotMatch(attributes, /\\binert\\b/);
+        const proposed = featureRows(group).map(([, , cells]) =>
+          [...cells.matchAll(/<td>(.*?)<\\/td>/g)].map(([, cell]) => {
+            assert.equal(cell.includes('r-plan-comparison-check'), cell.includes('پیشنهاد شده'));
+            return cell.includes('پیشنهاد شده');
+          }));
+        assert.ok(proposed.every((statuses) => statuses.length === 4 && !statuses[0] && statuses[2] && statuses[3]), id);
+        assert.ok(proposed.some((statuses) => statuses[1]) && proposed.some((statuses) => !statuses[1]), id);
+      }
       const standard = plans[1];
       plans[1] = { ...standard, originalIrr: 10000000, totalIrr: discountedPrice(10000000, 0.15) };
       const pricedHtml = renderToStaticMarkup(createElement(pricingPage.default));

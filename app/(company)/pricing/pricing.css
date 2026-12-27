@@ -25,6 +25,11 @@
 .r-checkout-page p {
   margin-block: 4px 8px;
 }
+.r-checkout-heading .r-checkout-trial-price {
+  margin-block: 8px 0;
+  font-size: .875rem;
+  font-variant-numeric: tabular-nums;
+}
 .r-plan-grid {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -74,8 +79,7 @@
 .r-plan-inherits {
   font-weight: 600;
 }
-.r-plan-card ul,
-.r-plan-feature-grid {
+.r-plan-card ul {
   margin: 0;
   padding-inline-start: 1.25em;
 }
@@ -85,7 +89,6 @@
 .r-plan-card li::marker {
   color: var(--r-accent);
 }
-.r-plan-features-trigger,
 .r-pricing-close {
   min-block-size: 44px;
   border: 0;
@@ -93,13 +96,6 @@
   color: var(--r-ink);
   font: inherit;
   cursor: pointer;
-}
-.r-plan-features-trigger {
-  padding-inline: 0;
-  text-decoration: underline;
-  text-underline-offset: .2em;
-}
-.r-pricing-close {
   min-inline-size: 44px;
   font-size: 1.5rem;
 }
@@ -139,36 +135,129 @@
   cursor: not-allowed;
   opacity: .7;
 }
-.r-plan-features-dialog {
-  inline-size: min(52rem, calc(100% - 24px));
-  overflow: hidden;
-  padding: 0;
+.r-plan-comparison {
+  --comparison-motion: 150ms;
+  margin-block-start: 32px;
 }
-.r-plan-features-dialog[open] {
-  display: grid;
-  grid-template-rows: auto minmax(0, 1fr);
+@media (prefers-reduced-motion: reduce) {
+  .r-plan-comparison {
+    --comparison-motion: 0ms;
+  }
 }
-.r-plan-features-dialog .r-pricing-dialog-head {
-  padding: 8px 16px;
+.r-plan-comparison-scroll {
+  overflow: auto;
+  max-block-size: min(65dvh, 36rem);
+  scroll-padding-block-start: 3rem;
+  border: 1px solid var(--pricing-line);
+  border-radius: 16px;
+}
+.r-plan-comparison table {
+  inline-size: 100%;
+  min-inline-size: 33rem;
+  border-spacing: 0;
+  text-align: center;
+  color: var(--r-muted);
+}
+.r-plan-comparison tr {
+  --comparison-row: var(--r-white);
+}
+.r-plan-comparison thead tr,
+.r-plan-comparison tbody tr:nth-child(even) {
+  --comparison-row: var(--r-paper);
+}
+.r-plan-comparison .r-plan-comparison-group {
+  --comparison-row: var(--r-tint);
+}
+.r-plan-comparison :is(th, td) {
+  padding: 8px 12px;
+  background: var(--comparison-row);
+}
+.r-plan-comparison tr > * {
   border-block-end: 1px solid var(--pricing-line);
 }
-.r-plan-feature-scroll {
-  overflow: auto;
-  overscroll-behavior: contain;
-  padding: 16px;
+.r-plan-comparison th {
+  color: var(--r-ink);
+  font-weight: 600;
 }
-.r-plan-feature-scroll:focus-visible {
+.r-plan-comparison th:first-child {
+  position: sticky;
+  inset-inline-start: 0;
+  z-index: 1;
+  inline-size: 32%;
+  border-inline-end: 1px solid var(--pricing-line);
+  text-align: start;
+}
+.r-plan-comparison th:not(:first-child) {
+  white-space: nowrap;
+}
+.r-plan-comparison thead th {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 2;
+}
+.r-plan-comparison thead th:first-child {
+  z-index: 3;
+}
+.r-plan-comparison td {
+  position: relative;
+}
+.r-plan-comparison .r-plan-comparison-group th:has(button) {
+  padding: 0;
+}
+.r-plan-comparison-group button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  inline-size: 100%;
+  min-block-size: 44px;
+  padding: 8px 12px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+.r-plan-comparison .r-plan-comparison-group button:focus-visible {
   outline-offset: -3px;
 }
-.r-plan-feature-scroll section + section {
-  margin-block-start: 16px;
+.r-plan-comparison-group svg {
+  flex: none;
+  transition: transform var(--comparison-motion) ease;
 }
-.r-plan-feature-grid {
+.r-plan-comparison-group button[aria-expanded="true"] svg {
+  transform: rotate(180deg);
+}
+.r-plan-comparison .r-plan-comparison-rows :is(th, td) {
+  padding: 0;
+  border-block-end: 0;
+  box-shadow: inset 0 -1px var(--pricing-line);
+}
+/* Collapse the contents without taking cells out of their shared table columns. */
+.r-plan-comparison-fold {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
-  gap: 8px 20px;
-  margin-block-start: 8px;
-  overflow-wrap: anywhere;
+  grid-template-rows: 1fr;
+  transition: grid-template-rows var(--comparison-motion) ease;
+}
+.r-plan-comparison-rows[data-expanded="false"] .r-plan-comparison-fold {
+  grid-template-rows: 0fr;
+}
+.r-plan-comparison-fold > div {
+  min-block-size: 0;
+  overflow: hidden;
+}
+.r-plan-comparison-fold > div > div {
+  padding: 8px 12px;
+}
+.r-plan-comparison-check {
+  color: var(--r-success);
+  font-weight: 600;
+}
+.r-plan-comparison-draft-label {
+  display: block;
+  color: var(--r-muted);
+  font-size: .875rem;
+  font-weight: 400;
 }
 .r-checkout-faq {
   margin-block-start: 48px;

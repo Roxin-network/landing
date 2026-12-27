@@ -63,7 +63,7 @@ test('publishes the canonical plan and phone to the demo topic without credentia
     assert.equal(options.redirect, 'error');
     assert.ok(options.signal instanceof AbortSignal);
     assert.match(options.body, /شمارهٔ تماس: 09123456789/);
-    assert.match(options.body, /طرح: استاندارد/);
+    assert.match(options.body, /طرح: پایه/);
     assert.doesNotMatch(options.body, /ignored/);
     return new Response('{}');
   });

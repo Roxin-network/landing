@@ -3,44 +3,7 @@
 import Link from "next/link";
 import { type FormEvent, useRef, useState } from "react";
 import { taranakAppUrl } from "../../taranak/features";
-import { normalizeMobile, plans, toman, type Plan } from "./catalog";
-
-function PlanFeatures({ plan, index }: { plan: Plan; index: number }) {
-  const dialog = useRef<HTMLDialogElement>(null);
-  const trigger = useRef<HTMLButtonElement>(null);
-  const body = useRef<HTMLDivElement>(null);
-  const id = `plan-features-${plan.id}`;
-
-  return (
-    <>
-      <button ref={trigger} type="button" className="r-plan-features-trigger" aria-haspopup="dialog"
-        aria-controls={id} onClick={() => {
-          dialog.current?.showModal();
-          if (body.current) body.current.scrollTop = 0;
-        }}>
-        همهٔ امکانات<span className="r-pricing-sr"> طرح {plan.title}</span>
-      </button>
-      <dialog id={id} ref={dialog} className="r-pricing-dialog r-plan-features-dialog"
-        aria-labelledby={`${id}-title`} onClose={() => trigger.current?.focus()}>
-        <div className="r-pricing-dialog-head">
-          <h2 id={`${id}-title`}>امکانات طرح {plan.title}</h2>
-          <button type="button" className="r-pricing-close" aria-label="بستن" onClick={() => dialog.current?.close()}>×</button>
-        </div>
-        <div ref={body} className="r-plan-feature-scroll" tabIndex={0}>
-          {plans.slice(0, index + 1).filter((tier) => tier.features.length > 0).map((tier) => (
-            <section key={tier.id}>
-              <h3>{tier.title}</h3>
-              <ul className="r-plan-feature-grid">
-                {tier.features.map((feature) => <li key={feature}>{feature}</li>)}
-              </ul>
-            </section>
-          ))}
-          {plan.id === "lifetime" && plan.features.length === 0 && <p>جزئیات امکانات اختصاصی هنوز اعلام نشده است.</p>}
-        </div>
-      </dialog>
-    </>
-  );
-}
+import { managementTrialLabel, normalizeMobile, plans, toman, type Plan } from "./catalog";
 
 function PlanPrice({ plan }: { plan: Plan }) {
   const { originalIrr, totalIrr } = plan;
@@ -114,14 +77,13 @@ export function Checkout() {
   return (
     <>
       <section aria-labelledby="pricing-plans-title">
-        <h2 id="pricing-plans-title">مقایسهٔ طرح‌ها</h2>
+        <h2 id="pricing-plans-title">طرح‌ها و امکانات</h2>
         <div className="r-plan-grid">
-          {plans.map((plan, index) => (
+          {plans.map((plan) => (
             <article key={plan.id} className="r-plan-card" id={`plan-${plan.id}`} aria-labelledby={`plan-title-${plan.id}`}>
-              <h3 id={`plan-title-${plan.id}`}>{plan.title}</h3>
+              <h3 id={`plan-title-${plan.id}`}>{plan.id === "free" ? "انتشار و فروش در بارانک" : plan.title}</h3>
               <PlanPrice plan={plan} />
               <div className="r-plan-benefits">
-                {plan.id === "lifetime" && <p>دسترسی مادام‌العمر به همهٔ امکانات ترانک</p>}
                 {plan.previousTitle && <p className="r-plan-inherits">
                   همهٔ امکانات طرح {plan.previousTitle}{plan.features.length > 0 ? "، به‌علاوه:" : ""}
                 </p>}
@@ -129,7 +91,6 @@ export function Checkout() {
                   {plan.features.slice(0, 3).map((feature) => <li key={feature}>{feature}</li>)}
                 </ul>}
                 {plan.id === "lifetime" && plan.features.length === 0 && <p>جزئیات امکانات اختصاصی هنوز اعلام نشده است.</p>}
-                <PlanFeatures plan={plan} index={index} />
               </div>
               {plan.id === "free"
                 ? <Link className="r-button r-secondary" href="/taranak/online-sales">آشنایی با بارانک</Link>
@@ -169,7 +130,7 @@ export function Checkout() {
         {state === "sent" && <div>
           <p role="status">درخواست شما ثبت شد. برای پیگیری با شما تماس می‌گیریم.</p>
           <div className="r-actions">
-            <a className="r-button r-pricing-start-free" href={taranakAppUrl}>همین الان رایگان امتحان کنید</a>
+            <a className="r-button r-pricing-start-free" href={taranakAppUrl}>{managementTrialLabel}</a>
             <button ref={(button) => { button?.focus(); }} type="button" className="r-button r-secondary" onClick={() => dialog.current?.close()}>بازگشت به طرح‌ها</button>
           </div>
         </div>}

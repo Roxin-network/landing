@@ -1,28 +1,28 @@
 import Link from "next/link";
 import { pageMetadata } from "../../seo";
 import { taranakAppUrl } from "../../taranak/features";
+import { managementTrialLabel, toman } from "./catalog";
 import { Checkout } from "./checkout";
+import { PlanComparison } from "./plan-comparison";
 
 export const metadata = pageMetadata(
   "/pricing",
   "قیمت ترانک | مقایسهٔ طرح‌های مدیریت خانهٔ بازی",
-  "طرح‌های رایگان، استاندارد، حرفه‌ای و مادام‌العمر ترانک را مقایسه کنید. مدیریت خانهٔ بازی را ۱ ماه رایگان امتحان کنید یا دربارهٔ طرح‌ها مشاوره بگیرید.",
+  "طرح‌های رایگان، پایه، استاندارد و حرفه‌ای ترانک را مقایسه کنید. مدیریت خانهٔ بازی را ۱ ماه رایگان امتحان کنید یا دربارهٔ طرح‌ها مشاوره بگیرید.",
 );
 
 export default function PricingPage() {
-  const startFreeAction = (
-    <a className="r-button r-primary" href={taranakAppUrl}>همین الان رایگان امتحان کنید!</a>
-  );
-
   return (
     <main className="r-shell r-inner-page r-checkout-page" id="main">
       <header className="r-checkout-heading">
         <Link href="/taranak">آشنایی با ترانک</Link>
-        <h1>طرح‌های ترانک برای خانهٔ بازی شما</h1>
-        <p>از انتشار در بارانک تا مدیریت خانهٔ بازی، امکانات هر طرح را مقایسه کنید.</p>
-        {startFreeAction}
+        <h1>طرح‌های ترانک برای خانهٔ بازی</h1>
+        <p>پذیرش، حسابداری و امور پرسنلی خانهٔ بازی را ۱ ماه رایگان امتحان کنید.</p>
+        <a className="r-button r-primary" href={taranakAppUrl}>{managementTrialLabel}</a>
+        <p className="r-checkout-trial-price">پس از دورهٔ آزمایشی: اشتراک سالانه از {toman(40_000_000)}</p>
       </header>
       <Checkout />
+      <PlanComparison />
       <section className="r-checkout-faq" aria-labelledby="pricing-faq-title">
         <h2 id="pricing-faq-title">پرسش‌های متداول</h2>
         <details>
