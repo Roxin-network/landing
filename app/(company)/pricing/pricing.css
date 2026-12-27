@@ -185,6 +185,13 @@
 .roxin-site #pricing-submit-error {
   color: #962626;
 }
+.r-pricing-start-free {
+  background: var(--r-success);
+  color: var(--r-white);
+}
+.r-pricing-start-free:hover {
+  background: color-mix(in srgb, var(--r-success) 85%, black);
+}
 .r-pricing-sr {
   position: absolute;
   inline-size: 1px;

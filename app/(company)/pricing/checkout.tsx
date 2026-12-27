@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { type FormEvent, useRef, useState } from "react";
+import { taranakAppUrl } from "../../taranak/features";
 import { normalizeMobile, plans, toman, type Plan } from "./catalog";
 
 function PlanFeatures({ plan, index }: { plan: Plan; index: number }) {
@@ -167,7 +168,10 @@ export function Checkout() {
         </div>
         {state === "sent" && <div>
           <p role="status">درخواست شما ثبت شد. برای پیگیری با شما تماس می‌گیریم.</p>
-          <button ref={(button) => { button?.focus(); }} type="button" className="r-button r-secondary" onClick={() => dialog.current?.close()}>بازگشت به طرح‌ها</button>
+          <div className="r-actions">
+            <a className="r-button r-pricing-start-free" href={taranakAppUrl}>همین الان رایگان امتحان کنید</a>
+            <button ref={(button) => { button?.focus(); }} type="button" className="r-button r-secondary" onClick={() => dialog.current?.close()}>بازگشت به طرح‌ها</button>
+          </div>
         </div>}
       </dialog>
     </>
